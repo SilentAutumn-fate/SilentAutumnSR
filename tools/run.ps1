@@ -3,16 +3,13 @@
 Start the SilentAutumnSR server, the traffic proxy and the game client.
 
 .DESCRIPTION
-Rebuilds and starts the game server, frees the two ports from a previous run,
+Starts the game server, frees the two ports from a previous run,
 sets up the traffic path (FireFly proxy or launcher injection) and launches the
 game.
 
 .PARAMETER ClientDir
 Path to the folder that contains StarRail.exe. Defaults to the one client
 folder sitting next to this project.
-
-.PARAMETER NoBuild
-Skip the TypeScript build and start the existing dist output.
 
 .PARAMETER NoGame
 Do not configure or launch the game. With -Proxy, still start the proxy.
@@ -25,7 +22,6 @@ run.bat
 #>
 param(
     [string]$ClientDir = '',
-    [switch]$NoBuild,
     [switch]$NoGame,
     [switch]$Proxy
 )
@@ -117,28 +113,12 @@ Dependencies are not installed (node_modules is missing).
 "@
 }
 
-if (-not (Test-Path (Join-Path $Root 'src\proto\starrail.gen.js'))) {
-    Die @"
-The generated protocol code is missing (src\proto\starrail.gen.js).
-
-    Run install.bat in this folder first.
-"@
+if (-not (Test-Path -LiteralPath (Join-Path $Root 'dist\main.js'))) {
+    Die 'Missing dist\main.js. Restore the release files.'
 }
-
-if (-not $NoBuild) {
-    Write-Host ''
-    Write-Host '[1] Building' -ForegroundColor Cyan
-    Push-Location $Root
-    try {
-        & $node (Join-Path $Root 'tools\gen-registry.js') | Out-Null
-        & $node (Join-Path $Root 'tools\build.js')
-        if ($LASTEXITCODE -ne 0) { Die 'build failed - see the errors above.' }
-    } finally { Pop-Location }
-    Ok 'build finished'
-}
-
+$env:NODE_ENV = 'production'
 Write-Host ''
-Write-Host '[2] Making sure the ports are free' -ForegroundColor Cyan
+Write-Host '[1] Making sure the ports are free' -ForegroundColor Cyan
 Push-Location $Root
 try {
     # Only touches processes listening on this project's ports (default
@@ -150,7 +130,7 @@ try {
 } finally { Pop-Location }
 
 Write-Host ''
-Write-Host '[3] Starting the server' -ForegroundColor Cyan
+Write-Host '[2] Starting the server' -ForegroundColor Cyan
 $server = Start-Process -FilePath $node `
     -ArgumentList @('dist\main.js') `
     -WorkingDirectory $Root `
@@ -216,9 +196,9 @@ if (-not $NoGame -and -not $Proxy) {
 
 Write-Host ''
 if ($Proxy) {
-    Write-Host '[4] Starting the FireFly proxy' -ForegroundColor Cyan
+    Write-Host '[3] Starting the FireFly proxy' -ForegroundColor Cyan
 } elseif (-not $NoGame) {
-    Write-Host '[4] Pointing the client at this server' -ForegroundColor Cyan
+    Write-Host '[3] Pointing the client at this server' -ForegroundColor Cyan
 }
 
 if ($Proxy) {

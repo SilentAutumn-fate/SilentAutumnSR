@@ -1,41 +1,6 @@
-<#
-.SYNOPSIS
-    SilentAutumnSR one-click installer.
-
-.DESCRIPTION
-    Prepares a machine that has nothing installed except Windows and
-    PowerShell:
-
-      1. finds a usable Node.js (bundled runtime -> PATH -> fresh download)
-      2. installs the npm dependencies
-      3. generates the protocol code from src/proto/StarRail.proto
-      4. builds the server
-
-    When Node.js is missing it downloads the current LTS build from
-    nodejs.org into <project>\runtime\node and verifies it against the
-    official SHASUMS256.txt, so nothing is added to PATH and no admin
-    rights are needed.
-
-.PARAMETER Force
-    Re-download Node.js and regenerate the protocol code even if present.
-
-.PARAMETER NoBuild
-    Stop after dependency installation (skip codegen and build).
-
-.PARAMETER FunctionsOnly
-    Define the helpers and exit without installing. Used by the test suite to
-    exercise the Node.js bootstrap in isolation:
-        . tools\install.ps1 -FunctionsOnly ; Install-PortableNode
-
-.EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\install.ps1
-#>
+# Install the published server and its runtime dependencies.
 [CmdletBinding()]
-param(
-    [switch]$Force,
-    [switch]$NoBuild,
-    [switch]$FunctionsOnly
-)
+param([switch]$Force)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the progress bar makes downloads crawl
@@ -200,7 +165,6 @@ function Resolve-Npm([string]$NodeExePath) {
 # Main
 # --------------------------------------------------------------------------
 
-if ($FunctionsOnly) { return }
 
 Write-Banner
 
@@ -217,11 +181,11 @@ $modules = Join-Path $Root 'node_modules'
 if ((Test-Path (Join-Path $modules '@nestjs\core')) -and -not $Force) {
     Ok 'node_modules is already present - skipping npm install'
 } else {
-    Info "running npm install (this downloads about 170 MB, please wait)"
+    Info "installing runtime dependencies"
     Push-Location $Root
     try {
-        & $npm install --no-audit --no-fund
-        if ($LASTEXITCODE -ne 0) { Die "npm install failed (exit $LASTEXITCODE)." }
+        & $npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) { Die "npm ci failed (exit $LASTEXITCODE)." }
     } finally { Pop-Location }
     Ok 'dependencies installed'
 }
@@ -234,56 +198,15 @@ try {
     & $node -e $probe 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { Die 'the installed dependencies cannot be loaded - try: install.bat -Force' }
 } finally { Pop-Location }
-if (-not (Test-Path (Join-Path $Root 'node_modules\protobufjs-cli\bin\pbjs'))) {
-    Die 'protobufjs-cli is missing from node_modules - try: install.bat -Force'
-}
 Ok 'dependencies verified'
 
-if ($NoBuild) {
-    Write-Host ''
-    Write-Host 'Done (dependencies only). Next: run.bat' -ForegroundColor Green
-    exit 0
+Step 'Checking server files'
+foreach ($f in 'dist\main.js','src\data\freesr-data.json','src\data\version.json','src\data\resources\res.json',
+    'src\proto\4.7.51\schema.json','src\proto\4.7.51\CmdId.json','src\proto\4.7.51\handler-commands.json','runtime\kcp\bridge.py') {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root $f))) { Die "Missing release file: $f" }
 }
+Ok 'server files verified'
 
-Step 'Generating the protocol code'
-$generated = Join-Path $Root 'src\proto\starrail.gen.js'
-if ((Test-Path $generated) -and -not $Force) {
-    # It is ~55 MB of generated code; regenerating takes about 40 seconds.
-    Ok 'src\proto\starrail.gen.js already exists - skipping (use -Force to redo it)'
-} else {
-    Info 'this takes about 40 seconds'
-    Push-Location $Root
-    try {
-        & $node (Join-Path $Root 'tools\gen-proto.js')
-        if ($LASTEXITCODE -ne 0) { Die 'protocol code generation failed.' }
-    } finally { Pop-Location }
-    Ok 'protocol code generated'
-}
-
-Step 'Building the server'
-Push-Location $Root
-try {
-    & $node (Join-Path $Root 'tools\gen-registry.js')
-    if ($LASTEXITCODE -ne 0) { Die 'handler registry generation failed.' }
-    & $node (Join-Path $Root 'tools\build.js')
-    if ($LASTEXITCODE -ne 0) { Die 'build failed.' }
-} finally { Pop-Location }
-Ok 'build finished'
-
-Step 'Checking the data files'
-$missing = @()
-foreach ($f in 'src\data\freesr-data.json', 'src\data\data-in-game.json', 'src\data\version.json', 'src\data\resources\res.json') {
-    if (-not (Test-Path (Join-Path $Root $f))) { $missing += $f }
-}
-if ($missing.Count) {
-    Warn 'these files are missing:'
-    $missing | ForEach-Object { Warn "  $_" }
-    Warn 'the server will start but the account/map data will be empty.'
-} else {
-    Ok 'freesr profile, save file, version chain and design data are present'
-}
-
-Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host '  Installation finished.' -ForegroundColor Green
 Write-Host '' -ForegroundColor Green

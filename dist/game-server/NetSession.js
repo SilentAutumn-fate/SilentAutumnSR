@@ -1,0 +1,179 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.NetSession = void 0;
+const NetPacket_1 = require("./NetPacket");
+const cmdId_1 = require("../proto/cmdId");
+const starrail_1 = require("../proto/starrail");
+const validate_1 = require("../proto/validate");
+const registry_1 = require("./handler/registry");
+const PlayerState_1 = require("./PlayerState");
+const nameByCmdId = new Map();
+const cmdIdByName = new Map();
+function nameScore(name) {
+    let score = 0;
+    if (name in starrail_1.starrail)
+        score += 2;
+    if (!/^[A-Z0-9]{8,}$/.test(name))
+        score += 1;
+    return score;
+}
+for (const [key, value] of Object.entries(cmdId_1.CmdID)) {
+    if (!key.startsWith('Cmd'))
+        continue;
+    cmdIdByName.set(key, value);
+    const candidate = key.slice(3);
+    const current = nameByCmdId.get(value);
+    if (current === undefined || nameScore(candidate) > nameScore(current)) {
+        nameByCmdId.set(value, candidate);
+    }
+}
+const handlers = new Map(registry_1.handlerList.map(entry => [entry.cmdId, entry]));
+const dummies = new Map(registry_1.dummyList.map(entry => [entry.req, entry.rsp]));
+class NetSession {
+    constructor(socket, data, config) {
+        this.data = data;
+        this.config = config;
+        this.state = new PlayerState_1.PlayerState();
+        this.scene = null;
+        this.battle = null;
+        this.challengeId = 0;
+        this.challengePeakId = 0;
+        this.challengeTierceId = 0;
+        this.lineups = {};
+        this.reader = new NetPacket_1.PacketStreamReader();
+        this.closed = false;
+        this.writeChain = Promise.resolve();
+        this.socket = socket;
+        this.state.applySave(data.getDataInGame().player);
+        data.registerPlayerSaveProvider(() => this.state.toSave());
+    }
+    async run() {
+        const remote = `${this.socket.remoteAddress}:${this.socket.remotePort}`;
+        console.log(`[session] connected ${remote}`);
+        this.socket.on('error', (err) => {
+            console.warn(`[session] socket error (${remote}): ${err.message}`);
+        });
+        try {
+            for await (const chunk of this.socket) {
+                let packets;
+                try {
+                    packets = this.reader.push(chunk);
+                }
+                catch (err) {
+                    console.warn(`[session] framing error (${remote}): ${err?.message ?? err}`);
+                    break;
+                }
+                for (const packet of packets) {
+                    await this.dispatch(packet);
+                }
+            }
+        }
+        catch (err) {
+            if (!this.closed) {
+                console.warn(`[session] read loop ended (${remote}): ${err?.message ?? err}`);
+            }
+        }
+        finally {
+            this.closed = true;
+            console.log(`[session] disconnected ${remote}`);
+        }
+    }
+    close() {
+        this.closed = true;
+        this.socket.destroy();
+    }
+    async dispatch(packet) {
+        const name = nameByCmdId.get(packet.cmdId);
+        const handler = handlers.get(packet.cmdId);
+        if (handler) {
+            const req = this.decode(packet.cmdId, packet.body);
+            try {
+                await handler.action(req, this);
+            }
+            catch (err) {
+                console.error(`[session] handler ${this.cmdName(packet.cmdId)} failed: ${err?.stack ?? err}`);
+            }
+            return;
+        }
+        const dummy = dummies.get(packet.cmdId);
+        if (dummy !== undefined) {
+            await this.sendEmpty(dummy);
+            return;
+        }
+        if (name && name.endsWith('CsReq')) {
+            const rspName = name.slice(0, -'CsReq'.length) + 'ScRsp';
+            const rspCmdId = cmdIdByName.get('Cmd' + rspName);
+            if (rspCmdId !== undefined) {
+                await this.sendEmpty(rspCmdId);
+                return;
+            }
+        }
+    }
+    cmdName(cmdId) {
+        return nameByCmdId.get(cmdId) ?? String(cmdId);
+    }
+    decode(cmdId, body) {
+        const name = nameByCmdId.get(cmdId);
+        if (!name)
+            return {};
+        const type = starrail_1.starrail[name];
+        if (!type || typeof type.decode !== 'function')
+            return {};
+        try {
+            return type.decode(body);
+        }
+        catch (err) {
+            console.warn(`[session] failed to decode ${name}: ${err?.message ?? err}`);
+            return {};
+        }
+    }
+    send(cmdId, body) {
+        const frame = NetPacket_1.NetPacket.encodeFrame(cmdId, body);
+        return this.write(frame);
+    }
+    sendEmpty(cmdId) {
+        if (cmdId < 0)
+            return Promise.resolve();
+        return this.send(cmdId, new Uint8Array(0));
+    }
+    sendRsp(cmdId, fields = {}) {
+        return this.sendMessage(cmdId, fields);
+    }
+    sendMessage(cmdId, fields = {}) {
+        if (cmdId < 0)
+            return Promise.resolve();
+        const name = nameByCmdId.get(cmdId);
+        const type = name ? starrail_1.starrail[name] : undefined;
+        if (!type) {
+            console.warn(`[session] no protobuf type for cmdId ${cmdId}; sending empty`);
+            return this.sendEmpty(cmdId);
+        }
+        let body;
+        try {
+            (0, validate_1.assertFields)(name, type, fields);
+            const msg = typeof type.fromObject === 'function' ? type.fromObject(fields) : fields;
+            body = type.encode(msg).finish();
+        }
+        catch (err) {
+            console.error(`[session] encode ${name} failed: ${err?.message ?? err}\n` +
+                `          fields: ${JSON.stringify(fields)?.slice(0, 500)}`);
+            return Promise.resolve();
+        }
+        return this.send(cmdId, body);
+    }
+    write(frame) {
+        if (this.closed || this.socket.destroyed)
+            return Promise.resolve();
+        this.writeChain = this.writeChain.then(() => new Promise((resolve) => {
+            this.socket.write(frame, () => resolve());
+        }));
+        return this.writeChain;
+    }
+    get cmdId() {
+        return cmdId_1.CmdID;
+    }
+    get nickname() {
+        return this.state.nickname;
+    }
+}
+exports.NetSession = NetSession;
