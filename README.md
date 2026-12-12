@@ -1,38 +1,88 @@
 # SilentAutumnSR
 
-《崩坏：星穹铁道》本地私服。启动后用任意账号名和密码登录游戏即可。
+适用于《崩坏：星穹铁道》**4.7.51 客户端**的 Windows 本地服务端。仓库提供已编译的发布版，无需自行构建。
+
+[快速开始](#快速开始) · [游戏内命令](#游戏内命令) · [存档与升级](#存档与升级) · [常见问题](#常见问题)
 
 ## 快速开始
 
-```
-1. 双击 install.bat      仅首次需要（需联网，约几分钟）
-2. 双击 run.bat          启动服务端并接入游戏
-   双击 stop.bat         停止服务端
-```
+准备 Windows 10 或更高版本、Python 3 和匹配版本的游戏客户端。首次安装需要联网。安装脚本会检查 Node.js 18 或更高版本，必要时下载便携版。**Python 3 和游戏客户端需要自行准备。**
 
-需要 Windows 10 或更新版本。安装脚本可准备 Node.js；4.7.51 的 KCP 适配器还需要 Python 3。
-`install.bat -Force` 可完全重装。
+> 如果你从旧版升级，请先看[存档与升级](#存档与升级)。启动和停止脚本会结束正在监听服务端口的进程，请先确认默认端口 `21000` 和 `23301` 没有被其他程序占用。
 
-发布版已编译，启动时无需构建。FireFly 代理随仓库提供，不包含原包的公开私钥证书。服务端需从项目根目录启动。
+1. **安装**：从仓库首页选择 **Code → Download ZIP**，完整解压，在解压后的目录中双击 [`install.bat`](install.bat)。看到 `Installation finished.` 后即可关闭安装窗口。
+2. **启动**：双击 [`run.bat`](run.bat)，等待服务端和 FireFly 代理启动。启动脚本退出后，服务端和代理仍会独立运行。
+3. **确认连接**：浏览器打开 [本机状态页](http://127.0.0.1:21000/)。看到 `SilentAutumnSR is running.` 表示 HTTP 服务已就绪；服务端窗口出现 `[kcp] UDP listening` 表示游戏传输端口已就绪。
+4. **进入游戏**：手动打开客户端，使用仅用于本地测试的账号名和密码登录。打开好友列表，向 **SilentAutumnSR（UID 2000）** 私聊发送 `/test`。收到 `Test Command for Chat` 即可使用下方命令。
+
+**退出时**，先关闭游戏，通过 FireFly 自带的退出功能关闭代理，再双击 [`stop.bat`](stop.bat) 停止服务端。不要直接强制结束代理进程，以免 Windows 保留失效的系统代理设置。
+
+只需运行服务端时，在项目根目录执行 `npm start`。此方式不会启动代理或游戏客户端。
 
 ## 游戏内命令
 
-| 命令 | 作用 |
-|---|---|
-| `/help` | 列出全部命令 |
-| `/tp <entryId> [planeId] [floorId]` | 传送到地图入口 |
-| `/unstuck` | 回到安全点 |
-| `/sync` | 重新读取账号档案 |
+在服务端好友的私聊窗口中发送，每次一条。尖括号表示需要替换的参数，方括号表示可选参数，输入时无需保留括号。
+
+| 命令 | 用途 |
+| --- | --- |
+| `/help` · `/test` | 查看帮助，或测试私聊回复 |
+| `/unstuck` | 角色卡住时返回安全位置 |
+| `/tp <入口ID> [位面ID] [楼层ID]` | 传送到指定地图入口 |
+| `/sync` | 重新读取账号档案，同步角色、光锥和遗器 |
 | `/refill` | 补满秘技点 |
-| `/id …` | 自定义挑战关卡与 buff |
-| `/node` | 切换挑战节点 |
-| `/set standard\|rateup 5\|rateup 4 …` | 重写卡池 |
-| `/funmode on\|off\|hp <n>` | 娱乐模式血量 |
-| `/test` | 回显测试 |
+| `/node` | 在挑战节点 1 和 2 之间切换 |
+| `/id info` · `/id off` | 查看当前挑战设置，或关闭自定义挑战 |
+| `/funmode on` · `/funmode off` | 开启或关闭娱乐模式 |
+| `/funmode hp <数值>` | 设置娱乐模式生命值；用 `/funmode hp 0` 恢复实际值 |
 
-## 说明
+### 示例：选择混沌回忆关卡
 
-仅供学习与个人离线使用，与 HoYoverse 无关联；请使用合法获取的客户端，不要重新
-分发游戏资源或第三方程序。
+以下命令选择第 1036 组、第 1 层、第 1 节点。逐条发送，最后一条可在体验结束后使用。
 
-FireFly 代理和 Guardian 来自 [FireflySR.Tool.Proxy v2.0.0](https://github.com/YYHEggEgg/FireflySR.Tool.Proxy/tree/v2.0.0)，适用 [GPL-3.0](runtime/kcp/LICENSE-GPL-3.0.txt)。
+```text
+/id 1036 floor 1 node 1 set
+/id info
+/id off
+```
+
+### 调整卡池
+
+角色 ID 之间用空格分隔。三种卡池要求的 ID 数量不同。
+
+| 命令 | 所需角色 ID |
+| --- | --- |
+| `/set standard <ID1> <ID2> <ID3> <ID4> <ID5> <ID6>` | 常驻池，6 个 |
+| `/set rateup 5 <ID>` | 五星概率提升，1 个 |
+| `/set rateup 4 <ID1> <ID2> <ID3>` | 四星概率提升，3 个 |
+
+## 存档与升级
+
+更新前先停止服务端，备份以下文件。建议把新版解压到新目录，再按需迁移数据，避免旧版依赖或代理证书混入新版。
+
+| 默认路径 | 内容 |
+| --- | --- |
+| `src/data/freesr-data.json` | 账号档案，包含角色、光锥和遗器等数据 |
+| `src/data/data-in-game.json` | 游戏存档，包含位置和编队等进度，首次启动自动创建 |
+
+发布版运行时仍会读取 `src/data/resources`、`src/proto` 和 `runtime`。请保留完整目录，不要只复制 `dist`。
+
+## 常见问题
+
+**双击启动后窗口消失，游戏也没有打开？**
+
+`run.bat` 只负责启动服务端和代理。先检查本机状态页，再手动打开游戏。若状态页无法访问，查看 `logs/server.log` 末尾的错误信息。
+
+**状态页正常，但游戏连接超时？**
+
+确认客户端版本为 4.7.51、FireFly 正在运行，并检查服务端窗口是否出现 KCP 监听提示。若找不到 Python，在终端运行 `python --version`，或将环境变量 `SASR_PYTHON` 设为 Python 3 可执行文件的完整路径后重新启动。
+
+**代理异常退出后，其他网站也无法访问？**
+
+打开 Windows「设置 → 网络和 Internet → 代理」，检查手动代理是否仍指向已经停止的本地服务，恢复运行前的设置。
+
+## 第三方组件
+
+- FireFly 代理和 Guardian 来自 [FireflySR.Tool.Proxy v2.0.0](https://github.com/YYHEggEgg/FireflySR.Tool.Proxy/tree/v2.0.0)，适用 [GPL-3.0](runtime/kcp/LICENSE-GPL-3.0.txt)。仓库不包含原包中带公开私钥的 `rootCert.pfx`，请勿从旧版复制该文件。
+- KCP 传输适配器的实现与许可见 [runtime/kcp](runtime/kcp)。
+
+本项目仅供学习与个人离线使用，与 HoYoverse 无关联。请使用合法获取的客户端，不要上传个人存档、私钥或证书。
