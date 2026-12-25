@@ -42,6 +42,8 @@ setTextComponent("UIRoot/AboveDialog/BetaHintDialog(Clone)", "<color=#21BCEB>Sil
 setTextComponent("VersionText", "<color=#21BCEB>Feel free to open an issue on my GitHub！</color>")
 `;
 const DOWNLOAD_DATA_VERSION = 52;
+const DIAG_LUA_FILE = process.env.SASR_DIAG_LUA ??
+    path.join(path.resolve(__dirname, '..', '..', '..'), 'runtime', 'client', 'activity-diag.lua');
 const CHAT_ENTRY_LUA_FILE = path.resolve('runtime/client/chat-entry.lua');
 const AHA_SKIN_ENTRY_LUA_FILE = path.resolve('runtime/client/aha-skin-entry.lua');
 function wrapScript(name, script) {
@@ -57,6 +59,8 @@ function tagOf(text) {
 let cached;
 function heartbeatPayload() {
     const files = [CHAT_ENTRY_LUA_FILE, AHA_SKIN_ENTRY_LUA_FILE];
+    if (process.env.SASR_DIAG_ACTIVITY === '1')
+        files.push(DIAG_LUA_FILE);
     let cacheable = true;
     const key = files.map(file => {
         try {
@@ -70,7 +74,7 @@ function heartbeatPayload() {
     }).join('|');
     if (cacheable && cached?.key === key)
         return cached;
-    const [chat, skin] = files.map(file => {
+    const [chat, skin, diag] = files.map(file => {
         try {
             return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
         }
@@ -82,7 +86,7 @@ function heartbeatPayload() {
     });
     const lua = [
         WELCOME_LUA, wrapScript('applyChatEntryFix', chat), wrapScript('applyAhaSkinEntryFix', skin),
-        '',
+        diag ? `local SASR_DIAG_TAG = ${tagOf(diag)}\n${diag}\n` : '',
     ].join('\n');
     const result = { key, data: Buffer.from(lua), version: DOWNLOAD_DATA_VERSION + 1000 + (tagOf(lua) % 1000000) };
     if (cacheable)
@@ -103,3 +107,4 @@ async function onPlayerHeartBeatCsReq(req, session) {
 exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdPlayerHeartBeatCsReq, action: onPlayerHeartBeatCsReq },
 ];
+//# sourceMappingURL=misc.js.map

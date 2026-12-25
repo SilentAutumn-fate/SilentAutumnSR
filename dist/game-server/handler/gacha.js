@@ -27,7 +27,22 @@ let fiveStarPity = 0;
 let fourStarPity = 0;
 let guaranteedFiveStarRateUp = false;
 let guaranteedFourStarRateUp = false;
+function makeSeededRng(seed) {
+    let state = seed >>> 0 || 0x9e3779b9;
+    return () => {
+        state ^= state << 13;
+        state >>>= 0;
+        state ^= state >>> 17;
+        state ^= state << 5;
+        state >>>= 0;
+        return state;
+    };
+}
+const seedEnv = process.env.SASR_GACHA_SEED;
+const seededRng = seedEnv ? makeSeededRng(Number(seedEnv) >>> 0) : null;
 function nextUint32() {
+    if (seededRng)
+        return seededRng();
     return (0, crypto_1.randomBytes)(4).readUInt32BE(0);
 }
 function randomFloat() {
@@ -208,6 +223,8 @@ async function onDoGachaCsReq(req, session) {
         ceilingNum: CEILING_NUM,
         gachaItemList: selectedIds.map(makeGachaItem),
     });
+    console.debug(`FIVE STAR PITY: ${fiveStarPity}, (RATE: ${(getFiveStarRate(fiveStarPity) * 100).toFixed(4)}%)`);
+    console.debug(`FOUR STAR PITY: ${fourStarPity}, (RATE: ${(getFourStarRate(fourStarPity) * 100).toFixed(4)}%)`);
 }
 exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetGachaInfoCsReq, action: onGetGachaInfoCsReq },
@@ -215,3 +232,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdExchangeHcoinCsReq, action: onExchangeHcoinCsReq },
     { cmdId: cmdId_1.CmdID.CmdDoGachaCsReq, action: onDoGachaCsReq },
 ];
+//# sourceMappingURL=gacha.js.map

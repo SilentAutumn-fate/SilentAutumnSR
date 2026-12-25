@@ -4230,5 +4230,10 @@
   "VoracityInvasionChangeScNotify": 10278,
   "GetVoracityInvasionDataScRsp": 10279,
   "SyncActivityVoracityInvasionDataScNotify": 10678,
-  "GetActivityVoracityInvasionDataScRsp": 10679
+  "GetActivityVoracityInvasionDataScRsp": 10679,
+  "DressAvatarSkinCsReq": 345,
+  "DressAvatarSkinScRsp": 385,
+  "TakeOffAvatarSkinCsReq": 365,
+  "TakeOffAvatarSkinScRsp": 319,
+  "SetPersonalCardCsReq": 2812
 }

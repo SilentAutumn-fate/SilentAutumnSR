@@ -1,11 +1,37 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NetSession = void 0;
+const fs = __importStar(require("fs"));
+const path = __importStar(require("path"));
 const NetPacket_1 = require("./NetPacket");
 const cmdId_1 = require("../proto/cmdId");
 const starrail_1 = require("../proto/starrail");
 const validate_1 = require("../proto/validate");
 const registry_1 = require("./handler/registry");
+const constants_1 = require("../common/constants");
 const PlayerState_1 = require("./PlayerState");
 const nameByCmdId = new Map();
 const cmdIdByName = new Map();
@@ -43,6 +69,13 @@ class NetSession {
         this.reader = new NetPacket_1.PacketStreamReader();
         this.closed = false;
         this.writeChain = Promise.resolve();
+        this.packetLog = process.env.SASR_PACKET_LOG === '1';
+        this.packetHexAll = process.env.SASR_PKT_HEX === 'all';
+        this.packetHexIds = new Set((process.env.SASR_PKT_HEX ?? '')
+            .split(',')
+            .map((value) => Number(value.trim()))
+            .filter((value) => Number.isFinite(value) && value > 0));
+        this.packetHexFile = process.env.SASR_PKT_HEX_FILE || '';
         this.socket = socket;
         this.state.applySave(data.getDataInGame().player);
         data.registerPlayerSaveProvider(() => this.state.toSave());
@@ -53,6 +86,10 @@ class NetSession {
         this.socket.on('error', (err) => {
             console.warn(`[session] socket error (${remote}): ${err.message}`);
         });
+        if (process.env.SASR_REQUEST_LOG !== '0') {
+            this.requestLog = fs.createWriteStream(path.join(constants_1.LOGS_DIR, 'requests.jsonl'), { flags: 'a' });
+            this.requestLog.on('error', () => { this.requestLog = undefined; });
+        }
         try {
             for await (const chunk of this.socket) {
                 let packets;
@@ -74,6 +111,7 @@ class NetSession {
             }
         }
         finally {
+            this.requestLog?.end();
             this.closed = true;
             console.log(`[session] disconnected ${remote}`);
         }
@@ -84,6 +122,22 @@ class NetSession {
     }
     async dispatch(packet) {
         const name = nameByCmdId.get(packet.cmdId);
+        if (this.packetLog) {
+            console.log(`[pkt] <- ${this.cmdName(packet.cmdId)} (${packet.cmdId}, ${packet.body.length}B)`);
+        }
+        if (this.packetHexIds.has(packet.cmdId) || this.packetHexAll) {
+            const hexLine = `[pkt] hex ${this.cmdName(packet.cmdId)} (${packet.cmdId}) `
+                + packet.body.toString('hex');
+            console.log(hexLine);
+            if (this.packetHexFile) {
+                void fs.promises
+                    .appendFile(this.packetHexFile, `${new Date().toISOString()} ${hexLine.slice(11)}\n`)
+                    .catch(() => undefined);
+            }
+        }
+        if (this.requestLog && !this.requestLog.writableNeedDrain && name?.endsWith('CsReq')) {
+            this.requestLog.write(`${new Date().toISOString()} ${name} (${packet.cmdId}, ${packet.body.length}B)\n`);
+        }
         const handler = handlers.get(packet.cmdId);
         if (handler) {
             const req = this.decode(packet.cmdId, packet.body);
@@ -108,6 +162,7 @@ class NetSession {
                 return;
             }
         }
+        console.debug(`[session] unhandled packet ${packet.cmdId} (${name ?? 'unknown'})`);
     }
     cmdName(cmdId) {
         return nameByCmdId.get(cmdId) ?? String(cmdId);
@@ -164,6 +219,10 @@ class NetSession {
     write(frame) {
         if (this.closed || this.socket.destroyed)
             return Promise.resolve();
+        if (this.packetLog) {
+            const cmdId = frame.readUInt16BE(4);
+            console.log(`[pkt] -> ${this.cmdName(cmdId)} (${cmdId}, ${frame.length}B)`);
+        }
         this.writeChain = this.writeChain.then(() => new Promise((resolve) => {
             this.socket.write(frame, () => resolve());
         }));

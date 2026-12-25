@@ -74,3 +74,4 @@ async function handleCommand(session, text) {
         return { handled: true };
     return { handled: true, reply: logReply(reply) };
 }
+//# sourceMappingURL=index.js.map

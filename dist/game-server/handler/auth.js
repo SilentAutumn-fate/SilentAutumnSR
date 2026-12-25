@@ -106,3 +106,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetArchiveDataCsReq, action: onGetArchiveDataCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetUpdatedArchiveDataCsReq, action: onGetUpdatedArchiveDataCsReq },
 ];
+//# sourceMappingURL=auth.js.map

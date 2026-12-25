@@ -32,3 +32,4 @@ function applySavedPropStates(scene, states = {}) {
             entity.prop.propState = value;
     }
 }
+//# sourceMappingURL=map-exploration.js.map

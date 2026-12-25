@@ -18,3 +18,4 @@ for (const [name, id, type] of [
 function usesGateway47(version) {
     return /^(?:CN|OS)BETAWin4\.7\./.test(version);
 }
+//# sourceMappingURL=gateway47.js.map

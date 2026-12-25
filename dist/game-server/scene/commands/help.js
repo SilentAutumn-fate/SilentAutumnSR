@@ -15,3 +15,4 @@ exports.HELP_LINES = [
 function helpCommand() {
     return exports.HELP_LINES.join('');
 }
+//# sourceMappingURL=help.js.map

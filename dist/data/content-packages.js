@@ -88,3 +88,4 @@ function loadContentPackages(directory) {
         throw new Error(`Cannot load ${file}: ${error.message}`);
     }
 }
+//# sourceMappingURL=content-packages.js.map

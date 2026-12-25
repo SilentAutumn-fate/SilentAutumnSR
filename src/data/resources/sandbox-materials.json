@@ -1,6 +1,6 @@
 {
-  "clientVersion": "OSBETAWin4.6.54",
-  "source": "OSBETAWin4.6.54 design data (folder StarRail_4.6.51) Persistent/DesignData/Windows/c24332f35f3f8487b7677c6fc46b9798.bytes sha256=88ff7e287df1da70986ffb7ddde0d23b869df2e8b45a73679e08a35086a6d852; decoded via ItemRow.FromBinary RVA 1E92C760 (MainType=Material only)",
+  "clientVersion": "OSBETAWin4.8.51",
+  "source": "OSBETAWin4.8.51 design data Persistent/DesignData/Windows/03f17c6b2c95714755d81507f2d45f50.bytes sha256=5f306a9911178dff587063333efcd2634491dde01d2f5815f516096f387cb154; decoded via ItemRow.FromBinary RVA 0x23DC6EA0 (ItemMainType=6 / Material only)",
   "materials": [
     {
       "itemId": 101,
@@ -131,6 +131,10 @@
       "stackLimit": 99999
     },
     {
+      "itemId": 285,
+      "stackLimit": 99999
+    },
+    {
       "itemId": 291,
       "stackLimit": 99999
     },
@@ -156,6 +160,14 @@
     },
     {
       "itemId": 821,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 822,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 823,
       "stackLimit": 99999
     },
     {
@@ -515,6 +527,22 @@
       "stackLimit": 999
     },
     {
+      "itemId": 11514,
+      "stackLimit": 999
+    },
+    {
+      "itemId": 11515,
+      "stackLimit": 999
+    },
+    {
+      "itemId": 11601,
+      "stackLimit": 999
+    },
+    {
+      "itemId": 11602,
+      "stackLimit": 999
+    },
+    {
       "itemId": 18001,
       "stackLimit": 999
     },
@@ -552,6 +580,14 @@
     },
     {
       "itemId": 18010,
+      "stackLimit": 999
+    },
+    {
+      "itemId": 18011,
+      "stackLimit": 999
+    },
+    {
+      "itemId": 18012,
       "stackLimit": 999
     },
     {
@@ -787,6 +823,18 @@
       "stackLimit": 99999
     },
     {
+      "itemId": 110301,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110302,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110303,
+      "stackLimit": 99999
+    },
+    {
       "itemId": 110311,
       "stackLimit": 99999
     },
@@ -796,6 +844,42 @@
     },
     {
       "itemId": 110313,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110321,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110322,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110323,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110331,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110332,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110333,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110341,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110342,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110343,
       "stackLimit": 99999
     },
     {
@@ -915,7 +999,31 @@
       "stackLimit": 99999
     },
     {
+      "itemId": 110438,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110439,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110440,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110441,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110442,
+      "stackLimit": 99999
+    },
+    {
       "itemId": 110443,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 110444,
       "stackLimit": 99999
     },
     {
@@ -1099,6 +1207,18 @@
       "stackLimit": 99999
     },
     {
+      "itemId": 117001,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 117002,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 117003,
+      "stackLimit": 99999
+    },
+    {
       "itemId": 120000,
       "stackLimit": 99999
     },
@@ -1124,6 +1244,10 @@
     },
     {
       "itemId": 120006,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 120007,
       "stackLimit": 99999
     },
     {
@@ -1372,6 +1496,18 @@
     },
     {
       "itemId": 182011,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 182012,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 182013,
+      "stackLimit": 99999
+    },
+    {
+      "itemId": 182014,
       "stackLimit": 99999
     },
     {
@@ -3963,6 +4099,10 @@
       "stackLimit": 100
     },
     {
+      "itemId": 295135,
+      "stackLimit": 100
+    },
+    {
       "itemId": 295520,
       "stackLimit": 100
     },
@@ -4013,6 +4153,14 @@
     {
       "itemId": 295612,
       "stackLimit": 100
+    },
+    {
+      "itemId": 450001,
+      "stackLimit": 999999999
+    },
+    {
+      "itemId": 450002,
+      "stackLimit": 999999999
     }
   ]
 }

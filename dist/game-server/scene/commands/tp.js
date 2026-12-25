@@ -77,3 +77,4 @@ async function tpCommand(session, args) {
     await pushScene(session, built, exports.ENTER_SCENE_REASON_NONE, lineup);
     return `Teleporting to entry ID: ${entryId} ${planeId ?? 'null'} ${floorId ?? 'null'}\n`;
 }
+//# sourceMappingURL=tp.js.map

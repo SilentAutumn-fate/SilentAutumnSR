@@ -48,3 +48,4 @@ async function syncCommand(session) {
     });
     return SYNC_REPLY;
 }
+//# sourceMappingURL=sync.js.map

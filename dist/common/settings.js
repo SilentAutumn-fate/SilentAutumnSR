@@ -197,3 +197,4 @@ function describeSettings(current = exports.settings) {
         `config=${fs.existsSync(exports.settingsFile) ? exports.settingsFile : '(built-in defaults)'}`,
     ];
 }
+//# sourceMappingURL=settings.js.map

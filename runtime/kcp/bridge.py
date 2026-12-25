@@ -1,4 +1,4 @@
-"""4.7.51 UDP/KCP transport adapter to SASR's existing framed TCP handlers.
+"""4.8.51 UDP/KCP transport adapter to SASR's existing framed TCP handlers.
 KCP implementation/handshake reference: lcxs1/hsr-local; licenses beside source.
 """
 import argparse, asyncio, contextlib, time, sys

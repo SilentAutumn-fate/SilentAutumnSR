@@ -81,9 +81,10 @@ let DataService = DataService_1 = class DataService {
         else {
             this.dataJson.loadFromObject(JSON.parse(fs.readFileSync(file, 'utf-8')));
         }
+        const UNRELEASED_PLAYABLE_IDS = new Set([1601]);
         for (const avatar of this.config.avatarConfig.values()) {
             const id = avatar.AvatarID;
-            if (avatar.Release !== true || avatar.AdventurePlayerID !== id ||
+            if ((avatar.Release !== true && !UNRELEASED_PLAYABLE_IDS.has(id)) || avatar.AdventurePlayerID !== id ||
                 (id >= 8001 && !constants_1.MC_AVATAR_IDS.includes(id)) || this.dataJson.avatar(id)) {
                 continue;
             }

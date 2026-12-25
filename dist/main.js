@@ -1,5 +1,4 @@
 "use strict";
-process.env.NODE_ENV = 'production';
 Object.defineProperty(exports, "__esModule", { value: true });
 require("reflect-metadata");
 const core_1 = require("@nestjs/core");
@@ -8,6 +7,7 @@ const common_1 = require("@nestjs/common");
 const app_module_1 = require("./app.module");
 const data_service_1 = require("./data/data.service");
 const hotfix_service_1 = require("./data/hotfix.service");
+const request_logger_1 = require("./http-server/request-logger");
 const file_log_1 = require("./common/file-log");
 const constants_1 = require("./common/constants");
 const settings_1 = require("./common/settings");
@@ -25,6 +25,7 @@ async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule, { cors: true });
     app.use((0, express_1.json)({ limit: '500mb' }));
     app.use((0, express_1.urlencoded)({ limit: '500mb', extended: true }));
+    app.use((0, request_logger_1.requestLogger)());
     app.useGlobalPipes(new common_1.ValidationPipe({ whitelist: true }));
     app.get(data_service_1.DataService).loadAll();
     void app.get(hotfix_service_1.HotfixService).warmup();

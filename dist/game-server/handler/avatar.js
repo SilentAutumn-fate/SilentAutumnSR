@@ -193,3 +193,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdSetPlayerOutfitCsReq, action: onSetPlayerOutfitCsReq },
     { cmdId: cmdId_1.CmdID.CmdSetAvatarEnhancedIdCsReq, action: onSetAvatarEnhancedIdCsReq },
 ];
+//# sourceMappingURL=avatar.js.map

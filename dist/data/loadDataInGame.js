@@ -149,3 +149,4 @@ class DataInGame {
     }
 }
 exports.DataInGame = DataInGame;
+//# sourceMappingURL=loadDataInGame.js.map

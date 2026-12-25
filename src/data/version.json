@@ -87,5 +87,23 @@
     "ifixUrl": "https://autopatchos.starrails.com/ifix/BetaLive/output_17102685_d829cc7a3a68_24b26c4cab34f0",
     "ifix_version": "17102685",
     "base_asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17099110_3acea2eecdaa_0e106ffdeb116a"
+  },
+  "OSBETAWin4.7.55": {
+    "asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17425164_778604d4b848_7c886f5e3bda53",
+    "base_asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17425164_778604d4b848_7c886f5e3bda53",
+    "ex_resource_url": "https://autopatchos.starrails.com/design_data/BetaLive/output_17442969_0ff0f10d4d3f_b9a742292a99f3",
+    "lua_url": "https://autopatchos.starrails.com/lua/BetaLive/output_17425352_109999556635_ea1320655a0e79",
+    "lua_version": "17425352",
+    "ifixUrl": "https://autopatchos.starrails.com/ifix/BetaLive/output_0_40d2ce0253_6d871f8bca6eb4",
+    "ifix_version": "0"
+  },
+  "OSBETAWin4.8.51": {
+    "asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17737891_770a83e574b1_9abd1bfbf22e74",
+    "base_asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17658851_b64604b8683a_07ce3148725d2d",
+    "ex_resource_url": "https://autopatchos.starrails.com/design_data/BetaLive/output_17713515_842ce0c21fbd_e0ba89f35e2664",
+    "lua_url": "https://autopatchos.starrails.com/lua/BetaLive/output_17658920_fde650f08026_1b97150953314b",
+    "lua_version": "",
+    "ifixUrl": "https://autopatchos.starrails.com/ifix/BetaLive/output_0_40d2ce0253_6d871f8bca6eb4",
+    "ifix_version": "0"
   }
 }

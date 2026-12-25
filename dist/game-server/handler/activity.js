@@ -23,3 +23,4 @@ async function onGetActivityScheduleConfigCsReq(_req, session) {
 exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetActivityScheduleConfigCsReq, action: onGetActivityScheduleConfigCsReq },
 ];
+//# sourceMappingURL=activity.js.map

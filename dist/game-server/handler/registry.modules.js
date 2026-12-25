@@ -31,3 +31,4 @@ exports.moduleHandlers = [
     ...profile_1.handlers,
     ...scene_1.handlers,
 ];
+//# sourceMappingURL=registry.modules.js.map

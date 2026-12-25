@@ -135,6 +135,13 @@ async function onGetCurSceneInfoCsReq(_req, session) {
 }
 async function onSceneEntityMoveCsReq(req, session) {
     const motions = req?.entityMotionList ?? [];
+    if (process.env.SASR_SCENE_DEBUG === '1') {
+        for (const entity of motions) {
+            if (entity?.motion && isPlayerWindowEntity(entity.entityId ?? 0)) {
+                console.log(`[POSITION] entity_id: ${entity.entityId}, motion: ${JSON.stringify(entity.motion)}`);
+            }
+        }
+    }
     await session.sendRsp(cmdId_1.CmdID.CmdSceneEntityMoveScRsp, {
         retcode: 0,
         entityMotionList: motions,

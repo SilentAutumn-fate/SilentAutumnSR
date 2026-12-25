@@ -74,3 +74,4 @@ function catalogMaterials(catalog, fallback, outfits) {
     }
     return result;
 }
+//# sourceMappingURL=material-catalog.js.map

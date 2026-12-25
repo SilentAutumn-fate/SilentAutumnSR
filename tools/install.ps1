@@ -202,7 +202,7 @@ Ok 'dependencies verified'
 
 Step 'Checking server files'
 foreach ($f in 'dist\main.js','src\data\freesr-data.json','src\data\version.json','src\data\resources\res.json',
-    'src\proto\4.7.51\schema.json','src\proto\4.7.51\CmdId.json','src\proto\4.7.51\handler-commands.json','runtime\kcp\bridge.py') {
+    'src\proto\4.8.51\schema.json','src\proto\4.8.51\CmdId.json','src\proto\4.8.51\handler-commands.json','runtime\kcp\bridge.py') {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $f))) { Die "Missing release file: $f" }
 }
 Ok 'server files verified'

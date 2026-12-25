@@ -7,3 +7,4 @@ exports.starrail = (0, profile_1.protocolNamespace)();
 function lookupType(name) {
     return exports.starrail[name];
 }
+//# sourceMappingURL=starrail.js.map

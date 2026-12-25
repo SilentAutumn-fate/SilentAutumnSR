@@ -33,17 +33,17 @@ function selectedVersion() {
     if (process.env.SASR_PROTOCOL_VERSION)
         return process.env.SASR_PROTOCOL_VERSION;
     try {
-        return JSON.parse(fs.readFileSync(path.resolve(process.env.SASR_CONFIG || 'server.config.json'), 'utf8')).protocolVersion || '4.7.51';
+        return JSON.parse(fs.readFileSync(path.resolve(process.env.SASR_CONFIG || 'server.config.json'), 'utf8')).protocolVersion || '4.8.51';
     }
     catch {
-        return '4.7.51';
+        return '4.8.51';
     }
 }
 exports.protocolVersion = selectedVersion();
-if (exports.protocolVersion !== '4.7.51')
-    throw new Error('The primary protocol files target 4.7.51. Restore the matching files before selecting another version.');
-exports.isProtocol47 = exports.protocolVersion === '4.7.51';
-const profileDir = path.resolve(process.cwd(), 'src/proto/4.7.51');
+if (exports.protocolVersion !== '4.8.51')
+    throw new Error('The primary protocol files target 4.8.51. Restore the matching files before selecting another version.');
+exports.isProtocol47 = exports.protocolVersion === '4.8.51';
+const profileDir = path.resolve(process.cwd(), 'src/proto/4.8.51');
 function protocolNamespace() {
     const root = protobufjs_1.Root.fromJSON(JSON.parse(fs.readFileSync(path.join(profileDir, 'schema.json'), 'utf8')));
     const types = Object.create(null);
@@ -71,3 +71,4 @@ function protocolCommands(legacy) {
         result['Cmd' + name] = id;
     return result;
 }
+//# sourceMappingURL=profile.js.map

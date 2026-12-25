@@ -59,37 +59,27 @@ let HttpServerService = HttpServerService_1 = class HttpServerService {
             };
             return Buffer.from(gateway47_1.Gateway47.encode(gateway47_1.Gateway47.fromObject(fields)).finish()).toString('base64');
         }
+        const legacy = /^(CN|OS)BETAWin4\.5\./.test(version);
+        const luaPatchVersion = urls.lua_version
+            || /output_(\d+)_/.exec(urls.lua_url ?? '')?.[1]
+            || '';
         const proto = {
             ip: constants_1.GATEWAY_HOST,
             port: constants_1.GAME_PORT,
             regionName: constants_1.SERVER_NAME,
             assetBundleUrl: urls.asset_bundle_url,
+            baseAssetBundleUrl: urls.base_asset_bundle_url ?? '',
             exResourceUrl: urls.ex_resource_url,
             luaUrl: urls.lua_url,
+            luaPatchVersion,
             ifixUrl: urls.ifixUrl ?? '',
             ifixVersion: urls.ifix_version ?? '0',
-            mdkResVersion: '0',
-            unk1: true,
-            unk2: true,
-            unk3: true,
-            unk4: true,
-            unk5: true,
-            unk6: true,
-            unk7: true,
-            unk8: true,
-            unk9: true,
-            unk10: true,
-            unk11: true,
-            unk12: true,
-            unk13: true,
-            unk14: true,
-            unk15: true,
-            unk16: true,
+            enableAssetBundleVersionUpdate: !legacy,
+            enableDesignDataBundleVersionUpdate: !legacy,
         };
         const type = starrail_1.starrail.GateServer;
         (0, validate_1.assertFields)('GateServer', type, proto);
         const encoded = Buffer.from(type.encode(type.fromObject(proto)).finish());
-        const legacy = /^(CN|OS)BETAWin4\.5\./.test(version);
         return (legacy ? appendBoolFields(encoded, LEGACY_GATE_SERVER_BOOL_FIELDS) : encoded)
             .toString('base64');
     }

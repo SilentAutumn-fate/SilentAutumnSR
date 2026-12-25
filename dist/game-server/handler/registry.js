@@ -116,3 +116,4 @@ exports.dummyList = [
     { req: cmdId_1.CmdID.CmdGetFriendAssistListCsReq, rsp: cmdId_1.CmdID.CmdGetFriendAssistListScRsp },
     { req: cmdId_1.CmdID.CmdB51RacingGetDataCsReq, rsp: cmdId_1.CmdID.CmdB51RacingGetDataScRsp },
 ];
+//# sourceMappingURL=registry.js.map

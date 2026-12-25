@@ -486,3 +486,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdSetChallengeTierceLineupCsReq, action: onSetChallengeTierceLineupCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetChallengeTierceDataCsReq, action: onGetChallengeTierceDataCsReq },
 ];
+//# sourceMappingURL=challenge.js.map

@@ -68,3 +68,4 @@ function assertFields(typeName, type, object) {
     }
     console.warn(message);
 }
+//# sourceMappingURL=validate.js.map

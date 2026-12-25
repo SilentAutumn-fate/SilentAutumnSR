@@ -84,11 +84,13 @@ async function onGetTutorialCsReq(_req, session) {
 }
 async function onUnlockTutorialGuideCsReq(req, session) {
     const groupId = req?.groupId ?? 0;
+    console.debug(`UNLOCK TUTORIAL GUIDE ID: ${groupId}`);
     const type = (req?.type ?? 0);
     const tutorialGuide = { id: groupId, type, status: TUTORIAL_FINISH };
     await session.sendRsp(cmdId_1.CmdID.CmdUnlockTutorialGuideScRsp, { retcode: 0, tutorialGuide });
 }
 async function onUnlockTutorialCsReq(req, session) {
+    console.debug(`UNLOCK TUTORIAL ID: ${req?.tutorialId ?? 0}`);
     const tutorial = { id: req?.tutorialId ?? 0, status: TUTORIAL_FINISH };
     await session.sendRsp(cmdId_1.CmdID.CmdUnlockTutorialScRsp, { retcode: 0, tutorial });
 }
@@ -142,3 +144,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdFinishTalkMissionCsReq, action: onFinishTalkMissionCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetQuestDataCsReq, action: onGetQuestDataCsReq },
 ];
+//# sourceMappingURL=mission.js.map

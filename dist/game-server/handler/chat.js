@@ -21,7 +21,7 @@ const PRIVATE_CHAT_HISTORY = [
     '/help for command list',
     "to use command, use '/' first",
 ];
-const GET_CHAT_FRIEND_HISTORY_CS_REQ = 3907;
+const GET_CHAT_FRIEND_HISTORY_CS_REQ = cmdId_1.CmdID.CmdGetChatFriendHistoryCsReq;
 const PRIVATE_CHAT_WELCOME = 'friend chat ready - send /help for the command list';
 function nowSeconds() {
     return Math.floor(Date.now() / 1000);
@@ -101,7 +101,7 @@ async function onGetFriendLoginInfoCsReq(_req, session) {
     await bootstrapPrivateContact(session, 'login');
 }
 async function onGetChatFriendHistoryCsReq(_req, session) {
-    console.log(`[chat] GetChatFriendHistoryCsReq (3907) from uid ${session.state.uid}`);
+    console.log(`[chat] GetChatFriendHistoryCsReq (${GET_CHAT_FRIEND_HISTORY_CS_REQ}) from uid ${session.state.uid}`);
     await session.sendRsp(cmdId_1.CmdID.CmdGetChatFriendHistoryScRsp, {
         retcode: 0,
         friendHistoryInfo: [{ contactSide: SERVER_CHAT_UID, lastSendTime: nowSeconds() }],
@@ -131,6 +131,9 @@ async function onSendMsgCsReq(req, session) {
         else {
             await sendServerMessage(session, msgText);
         }
+    }
+    else {
+        console.debug('[chat] empty message received');
     }
     await session.sendRsp(cmdId_1.CmdID.CmdSendMsgScRsp, { retcode: 0 });
 }

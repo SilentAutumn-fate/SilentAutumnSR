@@ -15,3 +15,4 @@ async function unstuckCommand(session) {
     await (0, tp_1.pushScene)(session, { sceneInfo, planeId: UNSTUCK_PLANE_ID, floorId: UNSTUCK_FLOOR_ID }, tp_1.ENTER_SCENE_REASON_DIMENSION_MERGE, lineup);
     return undefined;
 }
+//# sourceMappingURL=unstuck.js.map

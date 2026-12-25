@@ -502,3 +502,4 @@ function funModeCommand(session, input) {
     state.funModeHp = parsed;
     return new ReplyBuilder().add(`Set HP = ${parsed}\n`).add(FUN_MODE_HP_HINT).text();
 }
+//# sourceMappingURL=value.js.map

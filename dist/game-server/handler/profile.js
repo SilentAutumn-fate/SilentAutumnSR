@@ -209,3 +209,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetPlayerDetailInfoCsReq, action: onGetPlayerDetailInfoCsReq },
     { cmdId: cmdId_1.CmdID.CmdSetPersonalCardCsReq, action: onSetPersonalCardCsReq },
 ];
+//# sourceMappingURL=profile.js.map

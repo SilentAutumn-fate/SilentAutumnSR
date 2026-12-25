@@ -234,3 +234,4 @@ exports.HttpServerController = HttpServerController = __decorate([
     (0, common_1.Controller)(''),
     __metadata("design:paramtypes", [http_server_service_1.HttpServerService])
 ], HttpServerController);
+//# sourceMappingURL=http-server.controller.js.map
