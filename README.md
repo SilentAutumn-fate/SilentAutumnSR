@@ -19,22 +19,6 @@
 `run.bat` 以代理模式启动服务端与 FireFly 代理，会修改系统代理；FireFly 代理是独立程序，
 停止时需关闭其窗口。日志写入 `logs/`。默认监听地址：HTTP `0.0.0.0:21000`，游戏 `0.0.0.0:23301`。
 
-## 仓库结构
-
-本仓库采用发布版布局：只保留编译产物与运行所需的数据、协议和脚本，TypeScript 源码与测试不在仓库内。
-
-| 路径 | 说明 |
-| --- | --- |
-| `dist/` | 已编译的服务端入口与运行文件（发布版直接运行，无需构建） |
-| `src/data/` | 服务数据、资源表与 FreeSR 配置（`freesr-data.json`、`version.json`） |
-| `src/proto/4.8.51/` | 当前 4.8.51 协议表：`schema.json`、`CmdId.json`、`handler-commands.json` |
-| `src/proto/4.7.51/` | 4.7.51 协议表（保留，不用于当前服务端） |
-| `runtime/kcp/` | KCP（UDP）适配器与握手实现（Python，GPL-3.0） |
-| `runtime/client/` | 客户端 Lua 补丁（皮肤入口、私聊入口） |
-| `FireFly.Proxy.v2/` | FireFly 流量代理与配置 |
-| `tools/` | 安装、启动、停止与服务配置脚本 |
-| `logs/` | 运行日志（不入库） |
-
 ## 游戏内命令
 
 | 命令 | 作用 |
