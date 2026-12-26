@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 title SilentAutumnSR - stop
 
-rem Only terminates the processes listening on 23301 / 21000.
+rem Stop the server on its configured ports.
 rem It never kills unrelated Node.js applications.
 
 set "NODE=node"
@@ -12,7 +12,7 @@ if exist "%~dp0runtime\node\node.exe" set "NODE=%~dp0runtime\node\node.exe"
 where "%NODE%" >nul 2>nul
 if errorlevel 1 (
     if not exist "%~dp0runtime\node\node.exe" (
-        echo [ERROR] Node.js not found. Restore the portable ZIP or set up the repository dependencies.
+        echo [ERROR] Node.js not found. Extract the complete ZIP again.
         pause
         exit /b 1
     )

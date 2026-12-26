@@ -1,4 +1,3 @@
-# Common to install and run. Probe the real imports, not just python --version.
 function Initialize-Kcp {
     $exe = Join-Path $Root 'runtime\python\python.exe'
     if ($env:SASR_PYTHON) { $exe = $env:SASR_PYTHON }

@@ -44,7 +44,7 @@ if (-not $NoGame -and -not $ClientDir) {
     $found = Get-ChildItem -Path $Project -Directory -ErrorAction SilentlyContinue |
         Where-Object { Test-Path (Join-Path $_.FullName 'StarRail.exe') } |
         Select-Object -First 1
-    $ClientDir = if ($found) { $found.FullName } else { Join-Path $Project '4.6' }
+    $ClientDir = if ($found) { $found.FullName } else { $null }
 }
 
 function Ok([string]$T) { Write-Host "    OK   $T" -ForegroundColor Green }
@@ -77,7 +77,7 @@ if (-not $node) {
     Die @"
 Node.js was not found.
 
-    Portable: extract the complete ZIP. Repository: run the installer.
+    Extract the complete ZIP before starting.
 "@
 }
 Ok "Node.js: $(& $node --version)"
@@ -99,15 +99,11 @@ $GamePort = [int]$Cfg.game.port
 $HttpPublic = $Cfg.httpPublicHost
 $GamePublic = $Cfg.gamePublicHost
 Ok "dispatch http://${HttpPublic}:${HttpPort} / game ${GamePublic}:${GamePort}"
-if ($HttpPort -ne 21000) {
-    Warn "http port is $HttpPort, but the bundled launcher injects 127.0.0.1:21000 - use -Proxy (and edit FireFly.Proxy.v2\config.json) for a non-default port"
-}
-
 if (-not (Test-Path (Join-Path $Root 'node_modules\@nestjs\core'))) {
     Die @"
 Dependencies are not installed (node_modules is missing).
 
-    Portable: extract the complete ZIP. Repository: run the installer.
+    Extract the complete ZIP before starting.
 "@
 }
 
@@ -121,9 +117,6 @@ Write-Host ''
 Write-Host '[1] Making sure the ports are free' -ForegroundColor Cyan
 Push-Location $Root
 try {
-    # Only touches processes listening on this project's ports (default
-    # 23301 / 21000, see tools/server-config.js) - never a blanket
-    # "kill all node", which would take down unrelated Node applications.
     & $node (Join-Path $Root 'tools\stop.js')
 } catch {
     Warn "could not run the stop helper: $($_.Exception.Message)"
@@ -242,9 +235,8 @@ if ($Proxy) {
 } elseif (-not (Test-Path $launcher)) {
     Warn "launcher not found at launcher\launcher.exe"
     Warn 'start the game through your own proxy instead, then launch StarRail.exe'
-} elseif (-not (Test-Path $ClientDir)) {
+} elseif (-not $ClientDir -or -not (Test-Path -LiteralPath $ClientDir)) {
     Warn "client folder not found: $ClientDir"
-    Warn "pass it explicitly:  run.bat -ClientDir ""D:\path\to\Star Rail"""
 } else {
     foreach ($file in 'launcher.exe', 'hkrpg.dll') {
         $target = Join-Path $ClientDir $file
@@ -261,7 +253,6 @@ if ($Proxy) {
         try {
             Start-Process -FilePath (Join-Path $ClientDir 'launcher.exe') -WorkingDirectory $ClientDir | Out-Null
             Ok "game launched through the injector (client: $ClientDir)"
-            Info 'hkrpg.dll always redirects to http://127.0.0.1:21000 (built into the prebuilt DLL), so the launcher path is local-only'
             Info "for a client on another device run this proxy there with DestinationHost = $HttpPublic / DestinationPort = $HttpPort"
         } catch {
             Warn "could not launch the game: $($_.Exception.Message)"
