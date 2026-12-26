@@ -1,5 +1,7 @@
 /node_modules/
 /runtime/node/
+/runtime/python/
+/release/
 /logs/
 /server.config.json
 /src/data/data-in-game.json

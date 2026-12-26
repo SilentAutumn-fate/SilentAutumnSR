@@ -116,6 +116,8 @@ Dependencies are not installed (node_modules is missing).
 if (-not (Test-Path -LiteralPath (Join-Path $Root 'dist\main.js'))) {
     Die 'Missing dist\main.js. Restore the release files.'
 }
+. (Join-Path $PSScriptRoot 'kcp-check.ps1')
+Initialize-Kcp
 $env:NODE_ENV = 'production'
 Write-Host ''
 Write-Host '[1] Making sure the ports are free' -ForegroundColor Cyan
@@ -131,8 +133,11 @@ try {
 
 Write-Host ''
 Write-Host '[2] Starting the server' -ForegroundColor Cyan
+$null = [IO.Directory]::CreateDirectory($Cfg.logsDir)
+$errLog = Join-Path $Cfg.logsDir 'startup-stderr.log'
 $server = Start-Process -FilePath $node `
     -ArgumentList @('dist\main.js') `
+    -RedirectStandardError $errLog `
     -WorkingDirectory $Root `
     -PassThru
 Info "server process id $($server.Id)"
@@ -142,7 +147,8 @@ $status = ''
 foreach ($attempt in 1..45) {
     Start-Sleep -Seconds 1
     if ($server.HasExited) {
-        Die "the server exited immediately (exit code $($server.ExitCode)). Start it manually with 'node dist\main.js' to see why."
+        Get-Content -LiteralPath $errLog -Tail 35 -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ -ForegroundColor Red }
+        Die "server exited (code $($server.ExitCode)). See $errLog and server.log"
     }
     try {
         $status = (Invoke-WebRequest -Uri $HealthUrl -UseBasicParsing -TimeoutSec 3).Content

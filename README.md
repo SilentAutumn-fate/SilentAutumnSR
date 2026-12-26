@@ -6,13 +6,16 @@
 ## 快速开始
 
 ```
-1. 双击 install.bat      仅首次需要（需联网，约几分钟）
+1. Windows x64 便携包：完整解压到可写目录；源码包：先安装 Python 3.10+ 并运行 install.bat
 2. 双击 run.bat          启动服务端与 FireFly 代理（随后手动启动游戏）
    双击 stop.bat         停止服务端
 ```
 
-需要 Windows 10 或更新版本。安装脚本可准备 Node.js；4.8.51 的 KCP 适配器还需要 Python 3。
-`install.bat -Force` 可完全重装。
+Windows 10+ x64 便携包内置 Node.js 24.21.0、Python 3.14.7 和 npm 依赖，无需运行安装脚本。
+KCP 使用 SASR_PYTHON 指定的解释器，否则优先 runtime/python/python.exe，最后尝试 PATH 的 python。
+启动前检查 bridge.py 导入，启动异常见 logs/startup-stderr.log（每次启动覆盖）和 logs/server.log。
+开发目录、配置示例和便携包构建步骤见[开发与发布](docs/development.md)。
+仓库版可用 `install.bat -Force` 重新安装 Node.js 依赖。便携版如有损坏，请重新解压到新目录。
 
 发布版已编译，启动时无需构建。FireFly 代理随仓库提供，不包含原包的公开私钥证书。服务端需从项目根目录启动。
 

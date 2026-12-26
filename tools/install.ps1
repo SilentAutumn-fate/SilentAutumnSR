@@ -31,7 +31,7 @@ function Write-Banner {
     Write-Host ''
     Write-Host '============================================================' -ForegroundColor White
     Write-Host '  SilentAutumnSR - installer' -ForegroundColor White
-    Write-Host '  Honkai: Star Rail private server (CNBETAWin4.5.54)' -ForegroundColor White
+    Write-Host '  Honkai: Star Rail private server (4.8.51)' -ForegroundColor White
     Write-Host '============================================================' -ForegroundColor White
 }
 
@@ -104,7 +104,7 @@ function Install-PortableNode {
         Ok "SHA-256 verified ($($actual.Substring(0,16))...)"
     } catch {
         if ($_.Exception.Message -like 'checksum*' -or $_.Exception.Message -like 'no checksum*') { throw }
-        Warn "could not verify the checksum ($($_.Exception.Message)); continuing"
+        Die "could not verify the checksum ($($_.Exception.Message))"
     }
 
     Info 'extracting'
@@ -167,6 +167,9 @@ function Resolve-Npm([string]$NodeExePath) {
 
 
 Write-Banner
+
+. (Join-Path $PSScriptRoot 'kcp-check.ps1')
+Initialize-Kcp
 
 Step 'Checking Node.js'
 $node = Resolve-Node
