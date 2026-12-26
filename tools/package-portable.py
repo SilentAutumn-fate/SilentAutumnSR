@@ -19,12 +19,12 @@ if subprocess.check_output([node, "-p", "process.version+'-'+process.arch"]).str
 subprocess.run([node, "-e", "require('./dist/app.module')"], check=True)
 files = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
 # Ship runtime files, not internal docs or developer workspaces.
-top_level = {"README.md", "install.bat", "run.bat", "stop.bat", "package.json",
-             "package-lock.json", "server.config.example.json", "docs/development.md"}
+top_level = {"run.bat", "stop.bat", "package.json", "server.config.example.json",
+             "tools/kcp-check.ps1", "tools/run.ps1", "tools/server-config.js", "tools/stop.js"}
 prefixes = ("dist/", "runtime/client/", "runtime/kcp/", "src/data/", "src/proto/",
-            "FireFly.Proxy.v2/", "tools/")
+            "FireFly.Proxy.v2/")
 files = {f for f in files if f in top_level or f.startswith(prefixes)}
-if not {"tools/kcp-check.ps1", "dist/main.js", "runtime/kcp/bridge.py"} <= files:
+if not (top_level | {"dist/main.js", "runtime/kcp/bridge.py"}) <= files:
     sys.exit("Missing tracked runtime files; check git status")
 out = root / "release"
 out.mkdir(exist_ok=True)
@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory(dir=out) as tmp:
     shutil.copytree("runtime/kcp", stage / "runtime/kcp", ignore=shutil.ignore_patterns("__pycache__"))
     subprocess.run([runtime / "python.exe", stage / "runtime/kcp/bridge.py", "--help"], check=True)
     with ZipFile(stage / target.name, "w", ZIP_DEFLATED, compresslevel=3) as z:
+        z.write("docs/portable.md", "README.md")
         for name in sorted(files):
             z.write(name)
         for folder in (Path("runtime/node"), Path("node_modules"), runtime):

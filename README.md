@@ -11,6 +11,8 @@
    双击 stop.bat         停止服务端
 ```
 
+[便携版使用说明](docs/portable.md) · 便携包不含安装和开发脚本。
+
 Windows 10+ x64 便携包内置 Node.js 24.21.0、Python 3.14.7 和 npm 依赖，无需运行安装脚本。
 KCP 使用 SASR_PYTHON 指定的解释器，否则优先 runtime/python/python.exe，最后尝试 PATH 的 python。
 启动前检查 bridge.py 导入，启动异常见 logs/startup-stderr.log（每次启动覆盖）和 logs/server.log。

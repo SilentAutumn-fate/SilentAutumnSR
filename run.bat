@@ -4,7 +4,7 @@ cd /d "%~dp0"
 title SilentAutumnSR - run
 
 rem Starts the server and bundled FireFly proxy, then exits.
-rem If this is the first run, run install.bat first.
+rem Portable builds are ready to run after extraction.
 
 where powershell >nul 2>nul
 if errorlevel 1 (

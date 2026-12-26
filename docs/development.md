@@ -39,5 +39,7 @@ $env:Path = "$PWD\runtime\node;$env:Path"
 python tools/package-portable.py
 ```
 
+便携包使用 `docs/portable.md` 作为根目录 README，仅打包启动、停止、配置与 KCP 检查工具，不包含仓库安装脚本、打包脚本或开发文档。
+
 输出为 `release/SilentAutumnSR-4.8.51-win-x64.zip`。构建器读取 Git 跟踪文件的工作区内容，并额外收集 Node、依赖和 Python 标准库。不要在依赖目录存放私人文件。
 发布前解压到新目录，跳过安装步骤，执行上面的本机验证。不要提交个人存档、代理证书、诊断记录或本机配置。

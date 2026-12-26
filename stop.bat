@@ -12,7 +12,7 @@ if exist "%~dp0runtime\node\node.exe" set "NODE=%~dp0runtime\node\node.exe"
 where "%NODE%" >nul 2>nul
 if errorlevel 1 (
     if not exist "%~dp0runtime\node\node.exe" (
-        echo [ERROR] Node.js not found. Run install.bat first.
+        echo [ERROR] Node.js not found. Restore the portable ZIP or set up the repository dependencies.
         pause
         exit /b 1
     )

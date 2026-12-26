@@ -77,9 +77,7 @@ if (-not $node) {
     Die @"
 Node.js was not found.
 
-    Run install.bat in this folder first - it downloads a private copy of
-    Node.js into runtime\node and installs the dependencies, without touching
-    your PATH and without needing administrator rights.
+    Portable: extract the complete ZIP. Repository: run the installer.
 "@
 }
 Ok "Node.js: $(& $node --version)"
@@ -109,7 +107,7 @@ if (-not (Test-Path (Join-Path $Root 'node_modules\@nestjs\core'))) {
     Die @"
 Dependencies are not installed (node_modules is missing).
 
-    Run install.bat in this folder first.
+    Portable: extract the complete ZIP. Repository: run the installer.
 "@
 }
 
