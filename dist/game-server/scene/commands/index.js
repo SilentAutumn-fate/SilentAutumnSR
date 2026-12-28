@@ -15,7 +15,7 @@ exports.INVALID_COMMAND_REPLY = 'Invalid command';
 const commandList = [
     { name: 'season', run: challenge_1.runSeasonCommand },
     { name: '赛季', run: challenge_1.runSeasonCommand },
-    { name: 'help', run: () => (0, help_1.helpCommand)() },
+    { name: 'help', run: (session) => (0, help_1.helpCommand)(session) },
     { name: 'test', run: () => (0, value_1.testCommand)() },
     { name: 'node', run: seasons_1.nodeCommand },
     { name: 'half', run: seasons_1.nodeCommand },
@@ -86,3 +86,4 @@ async function handleCommand(session, text) {
         return { handled: true };
     return { handled: true, reply: logReply(reply) };
 }
+//# sourceMappingURL=index.js.map

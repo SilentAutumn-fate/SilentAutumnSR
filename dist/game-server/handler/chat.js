@@ -9,6 +9,7 @@ exports.onGetPrivateChatHistoryCsReq = onGetPrivateChatHistoryCsReq;
 exports.onSendMsgCsReq = onSendMsgCsReq;
 exports.onTriggerAiPamSpeakCsReq = onTriggerAiPamSpeakCsReq;
 exports.onSearchPlayerCsReq = onSearchPlayerCsReq;
+const help_1 = require("../scene/commands/help");
 const cmdId_1 = require("../../proto/cmdId");
 const commands_1 = require("../scene/commands");
 const constants_1 = require("../../common/constants");
@@ -17,13 +18,7 @@ const MSG_TYPE_CUSTOM_TEXT = 1;
 const HCMEILLLKBD_JDOAIPKBIPE = 1;
 const PLAYING_CHALLENGE_PEAK = 9;
 const SERVER_CHAT_UID = 2000;
-const PRIVATE_CHAT_HISTORY = [
-    '角色使用 freesr-data.json；战斗在游戏内选队、选关卡和增益。',
-    '/season 查看赛季，/node 1 只打上半，/node 2 只打下半，/node 0 恢复双半。',
-    '/help 查看指令，/season reset 恢复默认赛季。',
-];
 const GET_CHAT_FRIEND_HISTORY_CS_REQ = cmdId_1.CmdID.CmdGetChatFriendHistoryCsReq;
-const PRIVATE_CHAT_WELCOME = '输入 /season 查看赛季，/help 查看指令。';
 function nowSeconds() {
     return Math.floor(Date.now() / 1000);
 }
@@ -61,7 +56,7 @@ async function bootstrapPrivateContact(session, phase) {
         return;
     }
     seen.add(session);
-    await sendServerMessage(session, PRIVATE_CHAT_WELCOME, session.state.uid);
+    await sendServerMessage(session, (0, help_1.chatWelcome)(session), session.state.uid);
 }
 async function handleCommand(session, msg) {
     const outcome = await (0, commands_1.handleCommand)(session, msg);
@@ -120,13 +115,17 @@ async function onGetPrivateChatHistoryCsReq(req, session) {
         retcode: 0,
         targetSide: req?.targetSide ?? 0,
         contactSide: SERVER_CHAT_UID,
-        chatMessageList: PRIVATE_CHAT_HISTORY.map((text) => makeTextChat(SERVER_CHAT_UID, text)),
+        chatMessageList: [makeTextChat(SERVER_CHAT_UID, (0, help_1.chatWelcome)(session))],
     });
 }
 async function onSendMsgCsReq(req, session) {
     const msgText = req?.messageDatas?.chatData?.messageText ?? '';
     if (msgText.length > 0) {
-        if (msgText.includes('/')) {
+        const reply = (0, help_1.languageReply)(session, msgText);
+        if (reply !== null) {
+            await sendServerMessage(session, reply);
+        }
+        else if (msgText.includes('/')) {
             await handleCommand(session, msgText);
         }
         else {
@@ -164,3 +163,4 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdSendMsgCsReq, action: onSendMsgCsReq },
     { cmdId: cmdId_1.CmdID.CmdTriggerAiPamSpeakCsReq, action: onTriggerAiPamSpeakCsReq },
 ];
+//# sourceMappingURL=chat.js.map
