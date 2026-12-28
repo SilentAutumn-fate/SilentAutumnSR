@@ -46,6 +46,8 @@ async function onSetAvatarPathCsReq(req, session) {
     await session.sendRsp(cmdId_1.CmdID.CmdSetAvatarPathScRsp, { retcode, avatarId: pathId });
 }
 async function switchPaths(session, paths) {
+    if (session.battle || session.challengeId || session.challengePeakId || session.challengeTierceId)
+        return starrail_1.starrail.Retcode.RET_LINEUP_NOT_ALLOW_EDIT;
     const available = availablePaths(session);
     if (paths.some((id) => !available.includes(id)) ||
         new Set(paths.map(avatar_mgr_1.baseAvatarId)).size !== paths.length) {
@@ -193,4 +195,3 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdSetPlayerOutfitCsReq, action: onSetPlayerOutfitCsReq },
     { cmdId: cmdId_1.CmdID.CmdSetAvatarEnhancedIdCsReq, action: onSetAvatarEnhancedIdCsReq },
 ];
-//# sourceMappingURL=avatar.js.map

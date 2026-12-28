@@ -20,16 +20,15 @@ function completedPropState(state) {
 function propStateKey(floorId, groupId, instId) {
     return `${floorId}:${groupId}:${instId}`;
 }
-function applySavedPropStates(scene, states = {}) {
+function applySavedPropStates(scene, states = {}, portals) {
     if (scene.gameModeType !== 1)
         return;
     for (const entity of [...(scene.entityList ?? []),
         ...(scene.entityGroupList ?? []).flatMap((group) => group.entityList ?? [])]) {
-        if (!entity.prop)
+        if (!entity.prop || portals?.objects.get(scene.floorId)?.some((p) => p.group === entity.groupId && p.inst === entity.instId))
             continue;
         const value = states[propStateKey(scene.floorId, entity.groupId, entity.instId)];
         if (value !== undefined)
             entity.prop.propState = value;
     }
 }
-//# sourceMappingURL=map-exploration.js.map

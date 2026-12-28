@@ -10,6 +10,8 @@ exports.onJoinLineupCsReq = onJoinLineupCsReq;
 exports.onQuitLineupCsReq = onQuitLineupCsReq;
 exports.onSwitchLineupIndexCsReq = onSwitchLineupIndexCsReq;
 exports.onSwapLineupCsReq = onSwapLineupCsReq;
+const challenge_mgr_1 = require("../manager/challenge_mgr");
+const scene_mgr_1 = require("../manager/scene_mgr");
 const cmdId_1 = require("../../proto/cmdId");
 const starrail_1 = require("../../proto/starrail");
 const lineup_mgr_1 = require("../manager/lineup_mgr");
@@ -54,14 +56,17 @@ async function commit(session, index, team) {
     await session.sendMessage(cmdId_1.CmdID.CmdSyncLineupNotify, { lineup: (0, lineup_mgr_1.lineupAt)(session, index) });
 }
 async function onGetCurLineupDataCsReq(_req, session) {
-    await session.sendRsp(cmdId_1.CmdID.CmdGetCurLineupDataScRsp, { retcode: 0, lineup: (0, lineup_mgr_1.createLineup)(session) });
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    await session.sendRsp(cmdId_1.CmdID.CmdGetCurLineupDataScRsp, { retcode: 0, lineup: run ? (0, challenge_mgr_1.phaseLineup)(run) : (0, lineup_mgr_1.createLineup)(session) });
 }
 async function onGetAllLineupDataCsReq(_req, session) {
     const saved = session.data.getDataInGame();
     const indices = [...new Set([saved.currentLineupIndex, ...Object.keys(saved.lineupTeams).map(Number)])].sort((a, b) => a - b);
-    (0, lineup_mgr_1.createLineup)(session);
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (!run)
+        (0, lineup_mgr_1.createLineup)(session);
     await session.sendRsp(cmdId_1.CmdID.CmdGetAllLineupDataScRsp, { retcode: 0, curIndex: saved.currentLineupIndex,
-        lineupList: indices.map((index) => (0, lineup_mgr_1.lineupAt)(session, index)) });
+        lineupList: [...indices.map((index) => (0, lineup_mgr_1.lineupAt)(session, index)), ...(run ? (0, challenge_mgr_1.lineups)(run) : [])] });
 }
 async function onReplaceLineupCsReq(req, session) {
     let retcode = editable(req, session);
@@ -86,6 +91,25 @@ async function onReplaceLineupCsReq(req, session) {
     await session.sendRsp(cmdId_1.CmdID.CmdReplaceLineupScRsp, { retcode });
 }
 async function onChangeLineupLeaderCsReq(req, session) {
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (run) {
+        const slot = req?.slot ?? 0;
+        const phase = run.phases[run.index];
+        let retcode = 0;
+        if (session.battle || run.status !== 1)
+            retcode = E.RET_LINEUP_NOT_ALLOW_EDIT;
+        else if (!Number.isInteger(slot) || !phase.lineup[slot])
+            retcode = E.RET_LINEUP_NOT_VALID_LEADER;
+        if (!retcode) {
+            phase.leaderSlot = slot;
+            run.scene.leaderEntityId = 100000 + (0, scene_mgr_1.getBaseAvatarId)(phase.lineup[slot]);
+            if (session.scene)
+                session.scene.leaderEntityId = run.scene.leaderEntityId;
+            await session.sendMessage(cmdId_1.CmdID.CmdSyncLineupNotify, { lineup: (0, challenge_mgr_1.phaseLineup)(run) });
+        }
+        await session.sendRsp(cmdId_1.CmdID.CmdChangeLineupLeaderScRsp, { slot, retcode });
+        return;
+    }
     const saved = session.data.getDataInGame(), index = saved.currentLineupIndex, team = teamAt(session, index);
     let retcode = editable({}, session);
     if (!Number.isInteger(req?.slot) || !team.slots[req.slot])

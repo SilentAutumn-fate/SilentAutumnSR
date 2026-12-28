@@ -25,6 +25,9 @@ var __importStar = (this && this.__importStar) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.configManager = exports.ConfigManager = void 0;
 exports.resourcesDir = resourcesDir;
+const grid_catalog_1 = require("../../data/grid-catalog");
+const gameplay_portals_1 = require("./gameplay-portals");
+const combat_catalog_1 = require("../../data/combat-catalog");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const constants_1 = require("../../common/constants");
@@ -72,8 +75,8 @@ class ConfigManager {
         this.challengePeakBossConfig = new Map();
         this.challengeTierceConfig = new Map();
         this.tutorialGuideConfig = new Map();
+        this.tutorialSubGuideConfig = new Map();
         this.tutorialConfig = new Map();
-        this.anchorConfig = new Map();
         this.activityConfig = new Map();
         this.playerIconConfig = new Map();
         this.mainMissionConfig = new Map();
@@ -96,22 +99,31 @@ class ConfigManager {
         this.indexInto(this.mazePlane, this.read('MazePlane.json', 'maze_plane_config'), (e) => e.PlaneID);
         this.indexInto(this.avatarConfig, this.read('AvatarConfig.json', 'avatar_config'), (e) => e.AvatarID);
         this.indexInto(this.avatarSkillTree, this.read('AvatarSkillTreeConfig.json', 'avatar_skill_tree'), (e) => e.PointID);
-        this.indexInto(this.stageConfig, this.read('StageConfig.json', 'stage_config'), (e) => e.StageID);
-        this.indexInto(this.stageInvasionConfig, this.read('StageInvasionConfig.json', 'stage_invasion_config'), (e) => e.StageID);
-        this.indexInto(this.challengeConfig, this.read('ChallengeMazeConfig.json', 'challenge_config'), (e) => e.ID);
-        this.indexInto(this.challengePeakConfig, this.read('ChallengePeakConfig.json', 'challenge_peak_config'), (e) => e.ID);
-        this.indexInto(this.challengePeakGroupConfig, this.read('ChallengePeakGroupConfig.json', 'challenge_peak_group_config'), (e) => e.ID);
-        this.indexInto(this.challengePeakBossConfig, this.read('ChallengePeakBossConfig.json', 'challenge_peak_boss_config'), (e) => e.ID);
-        this.indexInto(this.challengeTierceConfig, this.read('ChallengeMazeTierceConfig.json', 'challenge_tierce_config'), (e) => e.ID);
+        this.combat = new combat_catalog_1.CombatCatalog(this.dir);
+        this.grid = (0, grid_catalog_1.loadGridCatalog)(this.dir);
+        const catalog = this.combat.rows;
+        this.portals = new gameplay_portals_1.GameplayPortals(catalog.portals, catalog.portalObjects);
+        this.portals.install(this.mapEntrance, this.sceneConfig);
+        this.indexInto(this.stageConfig, catalog.stages, e => e.StageID);
+        this.indexInto(this.stageInvasionConfig, catalog.invasions, e => e.StageID);
+        this.indexInto(this.challengeConfig, catalog.maze, e => e.ID);
+        this.indexInto(this.challengePeakConfig, catalog.peak, e => e.ID);
+        this.indexInto(this.challengePeakGroupConfig, catalog.groups, e => e.ID);
+        this.indexInto(this.challengePeakBossConfig, catalog.boss, e => e.ID);
+        this.indexInto(this.challengeTierceConfig, catalog.tierce, e => e.ID);
+        this.indexInto(this.tutorialSubGuideConfig, this.read('TutorialSubGuideGroup.json', 'tutorial_sub_guide_config'), (e) => e.GroupID);
         this.indexInto(this.tutorialGuideConfig, this.read('TutorialGuideGroup.json', 'tutorial_guide_config'), (e) => e.GroupID);
         this.indexInto(this.tutorialConfig, this.read('TutorialData.json', 'tutorial_config'), (e) => e.TutorialID);
-        this.indexInto(this.anchorConfig, this.read('Anchor.json', 'anchor_config'), (e) => e.entryID);
         this.indexInto(this.activityConfig, this.read('ActivityConfig.json', 'activity_config'), (e) => e.ActivityID);
         this.indexInto(this.playerIconConfig, this.read('AvatarPlayerIcon.json', 'player_icon_config'), (e) => e.ID);
         this.indexInto(this.mainMissionConfig, this.read('MainMission.json', 'main_mission_config'), (e) => e.MainMissionID);
         this.indexInto(this.questConfig, this.read('QuestData.json', 'quest_config'), (e) => e.QuestID);
         this.indexInto(this.savedValues, this.read('FloorSavedValuesConfig.json', 'saved_values'), (e) => e.FloorID);
-        this.indexInto(this.buffInfoConfig, this.read('BuffInfoConfig.json', 'text_map_config'), (e) => e.GroupID);
+        for (const row of catalog.pfBuff)
+            this.buffInfoConfig.set(row.GroupID, {
+                GroupID: row.GroupID, BuffList1: row.BuffList, BuffList2: row.BuffList,
+            });
+        this.indexInto(this.buffInfoConfig, catalog.asBuff, row => row.GroupID);
         this.materialCatalog = (0, material_catalog_1.loadMaterialCatalog)(this.dir);
         this.indexInto(this.interactConfig, this.read('InteractConfig.json', 'interact_config'), row => row.InteractID);
         if (!this.materialCatalog) {
@@ -179,7 +191,7 @@ class ConfigManager {
         if (this.sceneIndex)
             return this.sceneIndex;
         const floors = new Map();
-        const ids = new Set();
+        const ids = new Set(this.portals?.byMap.keys());
         for (const scene of this.sceneConfig.values()) {
             const floor = this.getEntrance(scene.entryID)?.FloorID;
             if (!floor)
@@ -213,8 +225,14 @@ class ConfigManager {
     }
     findTeleport(floorId, entryId, teleportId) {
         const teleports = this.scenesOnFloor(floorId, entryId).flatMap((scene) => scene.teleports ?? []);
-        if (teleportId)
-            return teleports.find((teleport) => teleport.teleportId === teleportId);
+        if (teleportId) {
+            return this.portals?.destination(floorId, teleportId)
+                ?? teleports.find((teleport) => teleport.teleportId === teleportId)
+                ?? this.portals?.destination(floorId, teleportId, true);
+        }
+        const special = this.portals?.destination(floorId, entryId, true);
+        if (special)
+            return special;
         const entrance = this.getEntrance(entryId);
         const spawn = entrance?.StartGroupID && entrance?.StartAnchorID
             ? teleports.find((teleport) => teleport.groupId === entrance.StartGroupID &&

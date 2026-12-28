@@ -19,4 +19,3 @@ exports.HttpServerModule = HttpServerModule = __decorate([
         controllers: [http_server_controller_1.HttpServerController],
     })
 ], HttpServerModule);
-//# sourceMappingURL=http-server.module.js.map

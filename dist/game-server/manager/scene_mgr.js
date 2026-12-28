@@ -9,9 +9,8 @@ exports.collectEntityIds = collectEntityIds;
 exports.leaderMotion = leaderMotion;
 exports.setLeaderMotion = setLeaderMotion;
 exports.createChallengeScene = createChallengeScene;
-exports.createPeakScene = createPeakScene;
-exports.getAnchorMotion = getAnchorMotion;
 exports.setMazeMapData = setMazeMapData;
+const gameplay_portals_1 = require("./gameplay-portals");
 const config_mgr_1 = require("./config_mgr");
 const map_exploration_1 = require("./map-exploration");
 const constants_1 = require("../../common/constants");
@@ -84,7 +83,7 @@ function createScene(planeId, floorId, entryId, teleportId, avatarIds = []) {
         floorId,
         entryId,
         sceneIdentifier: { floorId },
-        floorSavedData: {},
+        dynamicValues: {},
         entityGroupList: [],
         entityList: [],
         openedChestIdList: [],
@@ -96,7 +95,7 @@ function createScene(planeId, floorId, entryId, teleportId, avatarIds = []) {
     };
     if (planeId !== TOWN_PLANE_ID) {
         for (const values of savedValuesFor(floorId)) {
-            sceneInfo.floorSavedData[values.Name ?? ''] = values.MaxValue ?? 0;
+            sceneInfo.dynamicValues[values.Name ?? ''] = values.MaxValue ?? 0;
         }
     }
     const groupMap = new Map();
@@ -107,9 +106,16 @@ function createScene(planeId, floorId, entryId, teleportId, avatarIds = []) {
         sceneInfo.entityGroupList.push(group);
     }
     const sceneConf = config_mgr_1.configManager.getScene(entryId);
-    if (sceneConf?.planeID === planeId && planeId !== TOWN_PLANE_ID) {
-        addPropEntities(groupMap, sceneConf.props ?? [], generator);
-        addMonsterEntities(groupMap, sceneConf.monsters ?? [], generator);
+    if (sceneConf?.planeID === planeId) {
+        addPropEntities(groupMap, (0, gameplay_portals_1.emittedProps)(sceneConf) ?? [], generator);
+        if (planeId !== TOWN_PLANE_ID)
+            addMonsterEntities(groupMap, sceneConf.monsters ?? [], generator);
+        for (const actor of sceneConf.npcs ?? []) {
+            getOrCreateGroup(groupMap, actor.groupId).entityList.push({
+                npc: { npcId: actor.npcId }, groupId: actor.groupId, instId: actor.instId,
+                entityId: 40000 + generator.nextId(), motion: motionOf(actor.pos, actor.rot),
+            });
+        }
     }
     for (const group of groupMap.values()) {
         sceneInfo.entityGroupList.push(group);
@@ -153,7 +159,7 @@ function addPropEntities(groupMap, propConfigs, generator) {
     for (const propConf of propConfigs) {
         const group = getOrCreateGroup(groupMap, propConf.groupId);
         group.entityList.push({
-            prop: { propId: propConf.propId, propState: (0, map_exploration_1.completedPropState)(propConf.propState) },
+            prop: { propId: propConf.propId, propState: propConf.portal ? propConf.propState : (0, map_exploration_1.completedPropState)(propConf.propState) },
             groupId: group.groupId,
             instId: propConf.instId,
             entityId: PROP_ENTITY_ID_OFFSET + generator.nextId(),
@@ -162,6 +168,10 @@ function addPropEntities(groupMap, propConfigs, generator) {
     }
 }
 function addMonsterEntities(groupMap, monsterConfigs, generator) {
+    const used = new Set();
+    for (const group of groupMap.values())
+        for (const entity of group.entityList)
+            used.add(entity.entityId);
     for (const monsConf of monsterConfigs) {
         const group = getOrCreateGroup(groupMap, monsConf.groupId);
         const monsterInfo = {
@@ -170,11 +180,15 @@ function addMonsterEntities(groupMap, monsterConfigs, generator) {
             worldLevel: MONSTER_WORLD_LEVEL,
         };
         const keepOwnId = Math.trunc(monsConf.monsterId / 1000) % 10 === 3;
+        let entityId = keepOwnId ? monsterInfo.monsterId : generator.nextId();
+        while (used.has(entityId))
+            entityId = generator.nextId();
+        used.add(entityId);
         group.entityList.push({
             npcMonster: monsterInfo,
             groupId: group.groupId,
             instId: monsConf.instId,
-            entityId: keepOwnId ? monsterInfo.monsterId : generator.nextId(),
+            entityId,
             motion: motionOf(monsConf.pos, monsConf.rot),
         });
     }
@@ -228,79 +242,28 @@ function setLeaderMotion(sceneInfo, position) {
         : motionOf({ x: position?.x ?? 0, y: position?.y ?? 0, z: position?.z ?? 0 }, { x: 0, y: position?.rotY ?? 0, z: 0 });
     return true;
 }
-function createBaseScene(gameModeType, avatarIds, planeId, floorId, entryId, worldId) {
-    const sceneInfo = {
-        gameModeType,
-        planeId,
-        floorId,
-        entryId,
-        sceneIdentifier: { floorId },
-        floorSavedData: {},
-        entityGroupList: [],
-        leaderEntityId: avatarIds && avatarIds.length > 0 ? avatarIds[0] : 0,
-        worldId: worldId ?? 0,
-    };
-    for (const values of savedValuesFor(floorId)) {
-        sceneInfo.floorSavedData[values.Name ?? ''] = values.MaxValue ?? 0;
-    }
-    const group = { state: 1, groupId: 0, entityList: [], BANBECDCDHG: {} };
-    addAvatarEntities(group, avatarIds ?? [], { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, CHALLENGE_ACTOR_UID);
-    sceneInfo.entityGroupList.push(group);
-    return sceneInfo;
+function arenaPoint([x, y, z, heading]) {
+    return motionOf({ x, y, z }, { x: 0, y: heading, z: 0 });
 }
-function addChallengeEntities(sceneInfo, groupId, monsterId, eventId, generator) {
-    for (const sceneConf of config_mgr_1.configManager.sceneConfig.values()) {
-        if (sceneConf.planeID !== sceneInfo.planeId)
-            continue;
-        for (const monsConf of sceneConf.monsters ?? []) {
-            if (monsConf.groupId !== groupId)
-                continue;
-            const group = { state: 1, groupId, entityList: [], BANBECDCDHG: {} };
-            group.entityList.push({
-                npcMonster: {
-                    monsterId,
-                    eventId,
-                    worldLevel: MONSTER_WORLD_LEVEL,
-                },
-                groupId,
-                instId: monsConf.instId,
-                entityId: generator.nextId(),
-                motion: motionOf(monsConf.pos, monsConf.rot),
-            });
-            sceneInfo.entityGroupList.push(group);
-            break;
-        }
-        for (const propConf of sceneConf.props ?? []) {
-            if (propConf.groupId !== groupId)
-                continue;
-            const group = { state: 1, groupId, entityList: [], BANBECDCDHG: {} };
-            group.entityList.push({
-                prop: { propId: propConf.propId, propState: propConf.propState },
-                groupId,
-                instId: propConf.instId,
-                entityId: generator.nextId(),
-                motion: motionOf(propConf.pos, propConf.rot),
-            });
-            sceneInfo.entityGroupList.push(group);
-        }
-    }
-}
-function createChallengeScene(avatarIds, planeId, floorId, entryId, worldId, monsterId, eventId, groupId) {
-    const sceneInfo = createBaseScene(CHALLENGE_GAME_MODE_TYPE, avatarIds, planeId, floorId, entryId, worldId);
-    addChallengeEntities(sceneInfo, groupId, monsterId, eventId, baseUidGen());
-    return sceneInfo;
-}
-function createPeakScene(avatarIds, planeId, floorId, entryId, monsterId, eventId, groupId) {
-    return createChallengeScene(avatarIds, planeId, floorId, entryId, null, monsterId, eventId, groupId);
-}
-function getAnchorMotion(entryId) {
-    const row = config_mgr_1.configManager.anchorConfig.get(entryId);
-    if (!row)
-        return null;
-    const anchors = row.anchor;
-    if (!Array.isArray(anchors) || anchors.length === 0)
-        return null;
-    return motionOf(anchors[0].pos, anchors[0].rot);
+function createChallengeScene(avatarIds, room, uid, cleared = []) {
+    const { entry, group, events, monsters, instances } = room;
+    const arena = config_mgr_1.configManager.combat.room(entry, group);
+    if (!arena)
+        throw new Error('Missing challenge room ' + entry + ':' + group);
+    const { floor: floorId, plane: planeId } = arena;
+    const spawn = arenaPoint(arena.anchor);
+    const actors = { state: 1, groupId: 0, entityList: [] };
+    addAvatarEntities(actors, avatarIds, spawn.pos, spawn.rot, uid || CHALLENGE_ACTOR_UID);
+    const enemies = events.flatMap((eventId, i) => {
+        if (cleared.includes(eventId))
+            return [];
+        const instId = instances[i];
+        return [{ groupId: group, instId, entityId: i + 1, motion: arenaPoint(arena.monsters[instId]),
+                npcMonster: { monsterId: monsters[i], eventId, worldLevel: MONSTER_WORLD_LEVEL } }];
+    });
+    return { gameModeType: CHALLENGE_GAME_MODE_TYPE, planeId, floorId, entryId: entry,
+        sceneIdentifier: { floorId }, worldId: 999, leaderEntityId: leaderEntityIdOf(avatarIds),
+        entityGroupList: [actors, { state: 1, groupId: group, entityList: enemies }] };
 }
 function setMazeMapData(mapInfo, floorId) {
     const planeIds = new Set();

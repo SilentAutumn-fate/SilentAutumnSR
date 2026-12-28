@@ -6,18 +6,20 @@ exports.endBattle = endBattle;
 exports.setLeaderSlot = setLeaderSlot;
 exports.leaderSlotOf = leaderSlotOf;
 exports.createBattleAvatar = createBattleAvatar;
+exports.markTechnique = markTechnique;
+exports.clearTechniques = clearTechniques;
 exports.createBattle = createBattle;
 exports.createChallengeStage = createChallengeStage;
+const challenge_equipment_1 = require("./challenge-equipment");
 const avatar_mgr_1 = require("./avatar_mgr");
 const lineup_mgr_1 = require("./lineup_mgr");
 const challenge_mgr_1 = require("./challenge_mgr");
 const value_1 = require("../scene/commands/value");
+const scene_mgr_1 = require("./scene_mgr");
 const AVATAR_FORMAL_TYPE = 3;
 const BATTLE_WORLD_LEVEL = 6;
 const DEFAULT_BATTLE_ID = 1;
 const DEFAULT_ROUNDS_LIMIT = 30;
-const PURE_FICTION_ROUNDS_LIMIT = 4;
-const PURE_FICTION_MODE = 1;
 const MAX_U32 = 0xffffffff;
 const BATTLE_AVATAR_HP = 10000;
 const BATTLE_SP_BAR_MAX = 10000;
@@ -132,24 +134,11 @@ const GLOBAL_PASSIVES = [
     [1506, 150602],
 ];
 const STAGE_INVASION_BUFF_BASE = 3034000;
-const PF_STAGE_ID_RANGES = [
-    [30019000, 30019100],
-    [30021000, 30021100],
-    [30301000, 30399900],
-];
-const AS_STAGE_ID_RANGE = [420100, 420900];
-const PF_TARGET_HEAD_CHALLENGE_ID = 10003;
-const PF_TARGET_HEAD_PLAIN_ID = 10002;
-const PF_TARGET_TOTAL_PROGRESS = 80000;
-const PF_TARGET_NODE2_PROGRESS = 40000;
-const PF_TARGET_TAIL_IDS = [2001, 2002];
-const AS_TARGET_HEAD_ID = 90005;
-const AS_TARGET_HEAD_PROGRESS = 2000;
 const scratchBySession = new WeakMap();
 function scratchOf(session) {
     let scratch = scratchBySession.get(session);
     if (!scratch) {
-        scratch = { leaderSlot: DEFAULT_LEADER_SLOT };
+        scratch = { leaderSlot: DEFAULT_LEADER_SLOT, sequence: 0, techniques: new Set() };
         scratchBySession.set(session, scratch);
     }
     return scratch;
@@ -157,9 +146,16 @@ function scratchOf(session) {
 function activeBattleInfo(session) {
     return session.battle ? scratchOf(session).activeBattle ?? null : null;
 }
-function startBattle(session, battle) {
-    scratchOf(session).activeBattle = battle;
+function startBattle(session, battle, gridRunId) {
+    const scratch = scratchOf(session);
+    if (!gridRunId) {
+        scratch.sequence = (scratch.sequence % MAX_U32) + 1;
+        battle.battleId = scratch.sequence;
+    }
+    scratch.activeBattle = battle;
+    scratch.techniques.clear();
     session.battle = {
+        ...(gridRunId ? { gridRunId } : {}),
         battleId: Number(battle?.battleId ?? DEFAULT_BATTLE_ID),
         stageId: Number(battle?.stageId ?? 0),
         avatarIds: (battle?.battleAvatarList ?? []).map((avatar) => Number(avatar?.id ?? 0)),
@@ -175,8 +171,8 @@ function setLeaderSlot(session, slot) {
     scratchOf(session).leaderSlot = Number(slot) || 0;
 }
 function leaderSlotOf(session) {
-    if (session.challengeId || session.challengePeakId || session.challengeTierceId)
-        return 0;
+    if ((0, challenge_mgr_1.currentPhase)(session))
+        return (0, challenge_mgr_1.currentPhase)(session).leaderSlot ?? 0;
     const saved = session.data.getDataInGame();
     if (saved.lineupTeams?.[saved.currentLineupIndex]) {
         const team = saved.team();
@@ -185,36 +181,68 @@ function leaderSlotOf(session) {
     return scratchOf(session).leaderSlot;
 }
 function safeLeaderSlot(session, rosterLength) {
-    const slot = leaderSlotOf(session);
+    let slot = leaderSlotOf(session);
+    if (!(0, challenge_mgr_1.currentPhase)(session) && !(0, value_1.isFunMode)(session)) {
+        const ids = rosterIds(session);
+        if (ids[slot])
+            slot = ids.slice(0, slot).filter(Boolean).length;
+    }
     return Number.isInteger(slot) && slot >= 0 && slot < rosterLength ? slot : 0;
 }
 function rosterIds(session) {
+    const phase = (0, challenge_mgr_1.currentPhase)(session);
+    if (phase)
+        return phase.lineup.slice();
     if ((0, value_1.isFunMode)(session))
         return [...(0, value_1.getFunModeAvatarIds)(session)];
     return (0, lineup_mgr_1.selectedAvatarIds)(session, ROSTER_SLOTS);
 }
 function createBattleAvatar(session, avatarId) {
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (run?.kind === 'journey' && run.journeyMembers) {
+        const index = run.phases[run.index].lineup.indexOf(avatarId);
+        const member = run.journeyMembers[index];
+        const trial = member && session.config.combat.rows.journeyTrials[member.id];
+        if (trial?.id === avatarId && (member.avatarType === 1 || member.avatarType === 9)) {
+            const { skillTemplate, ...build } = trial;
+            return { ...build, avatarType: member.avatarType, hp: 10000, spBar: { curSp: 5000, maxSp: 10000 },
+                skilltreeList: session.config.skillTreeOf(avatarId)
+                    .filter(point => Math.floor(point.PointID / 1000) === avatarId)
+                    .map(point => ({ pointId: point.PointID, level: point.MaxLevel || 1 })) };
+        }
+    }
     const json = session.data.getDataJson();
     const avatar = json.avatar(avatarId);
     if (!avatar)
         return null;
-    const lightcone = json.lightconeOf(avatarId);
+    const phase = (0, challenge_mgr_1.currentPhase)(session);
+    const { cone: lightcone, relics } = (0, challenge_equipment_1.battleEquipment)(json, avatarId, phase?.gear);
+    const vitals = phase?.vitals?.get((0, scene_mgr_1.getBaseAvatarId)(avatarId));
     return {
         avatarType: AVATAR_FORMAL_TYPE,
         id: avatarId,
         level: Number(avatar.level ?? 0),
         rank: Number(avatar.data?.rank ?? 0),
-        skilltreeList: battleSkillTree(session, avatarId),
-        equipmentList: lightcone && lightcone.item_id > 0 ? [{
-                id: lightcone.item_id,
-                level: lightcone.level,
-                promotion: lightcone.promotion,
-                rank: lightcone.rank,
-            }] : [],
-        hp: BATTLE_AVATAR_HP,
+        skilltreeList: Object.entries(avatar.data.skills).map(([pointId, level]) => ({
+            pointId: Number(pointId),
+            level: Number(level),
+        })),
+        equipmentList: lightcone && lightcone.item_id > 0
+            ? [
+                {
+                    id: lightcone.item_id,
+                    level: lightcone.level,
+                    promotion: lightcone.promotion,
+                    rank: lightcone.rank,
+                },
+            ]
+            : [],
+        hp: vitals?.hp ?? BATTLE_AVATAR_HP,
         promotion: Number(avatar.promotion ?? 0),
-        relicList: json.relicsOf(avatarId).map(battleRelic),
-        spBar: battleSpBar(avatar),
+        relicList: relics.map(battleRelic),
+        spBar: phase
+            ? { curSp: vitals?.sp ?? BATTLE_SP_BAR_DEFAULT_CUR, maxSp: BATTLE_SP_BAR_MAX }
+            : battleSpBar(avatar),
         enhancedId: (0, avatar_mgr_1.isEnhanced)(session, avatarId) ? 1 : 0,
     };
 }
@@ -238,22 +266,14 @@ function battleRelic(relic) {
         })),
     };
 }
-function battleSkillTree(session, avatarId) {
-    return session.config
-        .skillTreeOf(avatarId)
-        .filter((skill) => skill.Level === skill.MaxLevel)
-        .map((skill) => ({ pointId: Number(skill.PointID), level: Number(skill.MaxLevel) }));
-}
-function profileWaves(config) {
-    return (config?.monsters ?? []).map((wave) => ({
-        level: wave.reduce((max, monster) => Math.max(max, Number(monster.level ?? 0)), 0),
-        monsterIds: wave.map((monster) => Number(monster.monster_id ?? 0)),
-    }));
-}
 function stageWaves(stage) {
     const waves = (stage?.MonsterList ?? []);
-    return waves.map((monsterIds) => ({
+    return waves.map((monsterIds, index) => ({
+        index: index + 1,
+        hardLevelGroup: stage.HardLevelGroup,
+        eliteGroup: stage.WaveEliteGroups?.[index] ?? stage.EliteGroup,
         level: Number(stage.Level ?? 0),
+        stageId: stage.StageID,
         monsterIds: Array.isArray(monsterIds) ? monsterIds.map(Number) : [],
     }));
 }
@@ -270,9 +290,18 @@ function battleBuff(id, ownerIndex, dynamicValues) {
 function skillIndexValues(value) {
     return { [SKILL_INDEX_KEY]: value };
 }
+function markTechnique(session, entity) {
+    const id = rosterIds(session).find((id) => id && (0, scene_mgr_1.getBaseAvatarId)(id) + 100000 === entity);
+    if (!id || session.battle)
+        return false;
+    scratchOf(session).techniques.add(id);
+    return true;
+}
+function clearTechniques(session) {
+    scratchOf(session).techniques.clear();
+}
 function addTechniqueBuffs(session, battle, avatarId, avatarIndex, rosterLength) {
-    const profileAvatar = session.data.getDataJson().avatar(avatarId);
-    if (!profileAvatar || (profileAvatar.techniques ?? []).length === 0)
+    if (!scratchOf(session).techniques.has(avatarId))
         return;
     const remap = TECHNIQUE_AVATAR_REMAP.find(([from]) => from === avatarId);
     const buffedAvatarId = remap ? remap[1] : avatarId;
@@ -295,9 +324,7 @@ function addTriggerAttack(session, battle, rosterLength) {
     battle.buffList.push(battleBuff(attackerBuffId(session, rosterLength), safeLeaderSlot(session, rosterLength), skillIndexValues(1)));
 }
 function attackerBuffId(session, rosterLength) {
-    const roster = (0, value_1.isFunMode)(session)
-        ? (0, value_1.getFunModeAvatarIds)(session)
-        : (0, lineup_mgr_1.selectedAvatarIds)(session, ROSTER_SLOTS);
+    const roster = rosterIds(session).filter(Boolean);
     const avatarId = Number(roster[safeLeaderSlot(session, rosterLength)] ?? 0);
     const element = session.config.getAvatar(avatarId)?.DamageType;
     const entry = ATTACKER_BUFF_BY_ELEMENT.find(([damageType]) => damageType === element);
@@ -325,41 +352,43 @@ function addStageInvasion(session, battle, rosterLength) {
         return;
     battle.buffList.push(battleBuff(STAGE_INVASION_BUFF_BASE + invasionId, safeLeaderSlot(session, rosterLength), skillIndexValues(1)));
 }
-function inRange(value, [lo, hi]) {
-    return value >= lo && value <= hi;
-}
 function addBattleTargets(session, battle) {
-    const stageId = Number(battle.stageId ?? 0);
-    const challengeMode_ = (0, challenge_mgr_1.isChallengeMode)(session);
-    const firstNode = (0, value_1.isFirstChallengeNode)(session);
-    if (PF_STAGE_ID_RANGES.some((range) => inRange(stageId, range))) {
-        const headId = challengeMode_ ? PF_TARGET_HEAD_CHALLENGE_ID : PF_TARGET_HEAD_PLAIN_ID;
-        const progress = !challengeMode_ || firstNode ? 0 : PF_TARGET_NODE2_PROGRESS;
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (!run)
+        return;
+    if (run.mode === 'pf') {
+        const targets = (0, challenge_mgr_1.currentPhase)(session).targets;
         battle.battleTargetInfo = {
             1: {
                 battleTargetList: [
-                    { id: headId, progress, totalProgress: PF_TARGET_TOTAL_PROGRESS },
+                    { id: 10003, progress: (0, challenge_mgr_1.sum)(run.scores), totalProgress: 40000 * run.phases.length },
                 ],
             },
             2: { battleTargetList: [] },
             3: { battleTargetList: [] },
-            5: {
-                battleTargetList: PF_TARGET_TAIL_IDS.map((id) => ({
-                    id,
-                    progress: 0,
-                    totalProgress: 0,
-                })),
-            },
+            5: { battleTargetList: targets.map((id) => ({ id, progress: 0, totalProgress: 0 })) },
         };
-        return;
     }
-    if (inRange(stageId, AS_STAGE_ID_RANGE)) {
+    else if (run.mode === 'journey') {
+        const goals = (0, challenge_mgr_1.currentPhase)(session).targets;
+        const rules = session.config.combat.rows.journeyTargets;
+        const checks = goals.map(id => ({ id, progress: 0, totalProgress: rules[id].value }));
+        battle.battleTargetInfo = { 5: { battleTargetList: checks } };
+        if (rules[goals[0]]?.stat === 'Fiction')
+            battle.battleTargetInfo[1] = { battleTargetList: [{ id: 10003, progress: 0, totalProgress: 40000 }] };
+    }
+    else if (run.mode === 'peak') {
         battle.battleTargetInfo = {
-            1: {
-                battleTargetList: [
-                    { id: AS_TARGET_HEAD_ID, progress: AS_TARGET_HEAD_PROGRESS, totalProgress: 0 },
-                ],
-            },
+            5: { battleTargetList: (0, challenge_mgr_1.currentPhase)(session).targets.map(id => ({ id, progress: 0, totalProgress: 0 })) },
+        };
+    }
+    else if (run.mode === 'as') {
+        const rules = session.config.combat.rows.rules;
+        battle.battleTargetInfo = {
+            1: { battleTargetList: [
+                    { id: rules.bossHpTarget, progress: 0, totalProgress: rules.bossHpLimit },
+                    { id: rules.bossTimeTarget, progress: rules.bossTimeLimit, totalProgress: rules.bossTimeLimit }
+                ] },
         };
     }
 }
@@ -379,52 +408,81 @@ function createBattleInfo(waveLen, stageId, roundsLimit) {
 function addMonsterWaves(battle, waves, maxHp) {
     for (const wave of waves) {
         battle.monsterWaveList.push({
-            monsterParam: { level: wave.level },
+            battleStageId: wave.stageId,
+            battleWaveId: wave.index,
+            monsterParam: { level: wave.level, hardLevelGroup: wave.hardLevelGroup, eliteGroup: wave.eliteGroup },
             monsterList: wave.monsterIds.map((monsterId) => ({ monsterId, maxHp })),
         });
     }
 }
 function commonBattleSetup(session, battle, avatarIds, waves, blessings) {
-    const rosterLength = avatarIds.length;
+    const rosterLength = avatarIds.filter(Boolean).length;
     let avatarIndex = 0;
     for (const selectedId of avatarIds) {
         const avatar = createBattleAvatar(session, selectedId);
         if (!avatar)
             continue;
         addTechniqueBuffs(session, battle, selectedId, avatarIndex, rosterLength);
+        avatar.index = avatarIndex;
         battle.battleAvatarList.push(avatar);
         avatarIndex += 1;
     }
-    addMonsterWaves(battle, waves, (0, value_1.getFunModeHp)(session));
+    addMonsterWaves(battle, waves, (0, challenge_mgr_1.isChallengeMode)(session) ? 0 : (0, value_1.getFunModeHp)(session));
     addTriggerAttack(session, battle, rosterLength);
     addStageBlessings(battle, blessings);
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (run?.kind === 'journey' && run.journeyAvatarBuffs?.length) {
+        for (const [slotIndex, buffId] of run.journeyAvatarBuffs) {
+            if (buffId > 0 && slotIndex >= 0 && slotIndex < avatarIndex) {
+                battle.buffList.push({
+                    id: buffId,
+                    level: 1,
+                    ownerIndex: slotIndex,
+                    waveFlag: MAX_U32,
+                    targetIndexList: [slotIndex],
+                    dynamicValues: skillIndexValues(0),
+                });
+            }
+        }
+    }
     addGlobalPassive(session, battle);
     addStageInvasion(session, battle, rosterLength);
     addBattleTargets(session, battle);
 }
-function createBattle(session, eventId = 0) {
-    const config = session.data.getDataJson().battle_config;
-    const stage = eventId ? session.config.getStage(eventId) : undefined;
-    const configuredWaves = stage ? stageWaves(stage).filter((wave) => wave.monsterIds.length) : [];
-    const waves = configuredWaves.length ? configuredWaves : profileWaves(config);
-    const battle = createBattleInfo(waves.length, configuredWaves.length ? eventId : Number(config?.stage_id ?? 0), Number(config?.cycle_count ?? DEFAULT_ROUNDS_LIMIT));
-    commonBattleSetup(session, battle, rosterIds(session), waves, (config?.blessings ?? []).map((blessing) => Number(blessing.id ?? 0)));
-    return battle;
+function assemble(session, ids, rounds, level, buffs) {
+    const stages = ids.map((id) => session.config.getStage(id));
+    if (!stages.length ||
+        stages.some((st) => !st?.Level ||
+            !st.MonsterList?.length ||
+            st.MonsterList.some((w) => !w.length || w.some((id) => !id))))
+        return null;
+    const waves = stages.flatMap(stageWaves);
+    const roster = rosterIds(session).filter(Boolean);
+    if (!roster.length)
+        return null;
+    const battle = createBattleInfo(waves.length, ids[0], rounds);
+    battle.worldLevel = level;
+    commonBattleSetup(session, battle, roster, waves, buffs);
+    battle.buffList = battle.buffList.filter((b) => b.id);
+    return battle.battleAvatarList.length === roster.length ? battle : null;
 }
-function createChallengeStage(session) {
-    const stageId = (0, challenge_mgr_1.challengeStageId)(session);
-    if (!stageId)
-        return {};
-    const stage = session.config.getStage(stageId);
-    if (!stage) {
-        console.error(`[battle] challenge stage ${stageId} has no StageConfig row; returning an ` +
-            'empty SceneBattleInfo instead of leaving the request unanswered');
-        return {};
-    }
-    const waves = stageWaves(stage);
-    const battle = createBattleInfo(waves.length, Number(stage.StageID ?? 0), (0, challenge_mgr_1.challengeMode)(session) !== PURE_FICTION_MODE
-        ? DEFAULT_ROUNDS_LIMIT
-        : PURE_FICTION_ROUNDS_LIMIT);
-    commonBattleSetup(session, battle, rosterIds(session), waves, (0, challenge_mgr_1.challengeBlessings)(session));
-    return battle;
+function createBattle(session, event, level = BATTLE_WORLD_LEVEL) {
+    if ((0, challenge_mgr_1.isChallengeMode)(session))
+        return null;
+    const ids = Array.isArray(event) ? event : [session.config.combat.stageForEvent(event, level)];
+    if (ids.some((id) => session.config.getStage(id)?.Type === 23))
+        return null;
+    return assemble(session, ids, DEFAULT_ROUNDS_LIMIT, level, []);
+}
+function createChallengeStage(session, event = 0) {
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    const phase = (0, challenge_mgr_1.currentPhase)(session);
+    if (!run || run.status !== 1 || !phase || run.waitingNext)
+        return null;
+    const id = event || run.currentEvent;
+    if (!phase.events.includes(id) || run.cleared.includes(id))
+        return null;
+    run.currentEvent = id;
+    const spent = run.mode === 'moc' ? (0, challenge_mgr_1.sum)(run.rounds) : run.rounds[run.index];
+    return assemble(session, [id], Math.max(1, run.limit - spent), BATTLE_WORLD_LEVEL, (0, challenge_mgr_1.challengeBlessings)(session));
 }

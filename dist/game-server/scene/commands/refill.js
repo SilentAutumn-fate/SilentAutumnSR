@@ -12,4 +12,3 @@ async function refillCommand(session) {
     await session.sendMessage(cmdId_1.CmdID.CmdSyncLineupNotify, { lineup: (0, avatar_mgr_1.buildLineup)(session) });
     return REFILL_REPLY;
 }
-//# sourceMappingURL=refill.js.map

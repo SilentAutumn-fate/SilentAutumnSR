@@ -17,7 +17,7 @@ const INVALID_ENTRY_ID = 'Error: Invalid entry ID. Please provide a valid unsign
 const INVALID_PLANE_ID = 'Error: Invalid plane ID. Please provide a valid unsigned 32-bit integer.';
 const INVALID_FLOOR_ID = 'Error: Invalid floor ID. Please provide a valid unsigned 32-bit integer.';
 async function pushScene(session, scene, reason, lineup) {
-    (0, map_exploration_1.applySavedPropStates)(scene.sceneInfo, session.data.getDataInGame().propStates);
+    (0, map_exploration_1.applySavedPropStates)(scene.sceneInfo, session.data.getDataInGame().propStates, session.config.portals);
     await session.sendMessage(cmdId_1.CmdID.CmdEnterSceneByServerScNotify, {
         reason,
         lineup,
@@ -41,7 +41,8 @@ async function pushScene(session, scene, reason, lineup) {
     await session.data.saveDataInGame();
 }
 async function tpCommand(session, args) {
-    const fields = args.split(' ');
+    const trimmed = args.trim();
+    const fields = trimmed ? trimmed.split(/\s+/) : [''];
     let index = 0;
     const nextField = () => (index < fields.length ? fields[index++] : null);
     const entryText = nextField();
@@ -77,4 +78,3 @@ async function tpCommand(session, args) {
     await pushScene(session, built, exports.ENTER_SCENE_REASON_NONE, lineup);
     return `Teleporting to entry ID: ${entryId} ${planeId ?? 'null'} ${floorId ?? 'null'}\n`;
 }
-//# sourceMappingURL=tp.js.map

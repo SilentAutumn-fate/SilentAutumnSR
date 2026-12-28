@@ -1,435 +1,398 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.challengeState = challengeState;
-exports.resetChallengeState = resetChallengeState;
+exports.currentRun = currentRun;
+exports.currentPhase = currentPhase;
 exports.isChallengeMode = isChallengeMode;
-exports.enterChallengeMode = enterChallengeMode;
 exports.challengeStageId = challengeStageId;
 exports.challengeBlessings = challengeBlessings;
 exports.challengeAvatarIds = challengeAvatarIds;
-exports.setChallengeBuffId = setChallengeBuffId;
 exports.challengeBuffId = challengeBuffId;
-exports.setChallengeId = setChallengeId;
-exports.currentChallengeId = currentChallengeId;
-exports.challengeMode = challengeMode;
-exports.isPureFiction = isPureFiction;
-exports.isApocalypticShadow = isApocalypticShadow;
-exports.isChallengePeakHard = isChallengePeakHard;
-exports.setChallengePeakHard = setChallengePeakHard;
-exports.setPeakKingStage = setPeakKingStage;
-exports.challengeSceneIds = challengeSceneIds;
-exports.challengePeakSceneIds = challengePeakSceneIds;
-exports.calChallengePeakEventId = calChallengePeakEventId;
-exports.appendChallengeAvatars = appendChallengeAvatars;
-exports.buildChallengeLineup = buildChallengeLineup;
-exports.createChallengeLineup = createChallengeLineup;
-exports.createPeakLineup = createPeakLineup;
-exports.createChallenge = createChallenge;
-exports.createChallengePeak = createChallengePeak;
-exports.createChallengeTierce = createChallengeTierce;
-exports.saveStageInfoList = saveStageInfoList;
 exports.loadStageInfo = loadStageInfo;
-exports.savePeakLineup = savePeakLineup;
-exports.loadPeakLineup = loadPeakLineup;
-exports.peakGroupsWithBoss = peakGroupsWithBoss;
-const value_1 = require("../scene/commands/value");
-const CHALLENGE_STATUS_DOING = 1;
-const LINEUP_CHALLENGE = 1;
-const LINEUP_CHALLENGE_2 = 3;
-const AVATAR_FORMAL_TYPE = 3;
-const PF_SCORE_ID = 40000;
-const PF_MIN_ID = 20000;
-const PF_MAX_ID = 30000;
-const AS_MIN_ID = 30000;
-const LINEUP_MP = 5;
-const LINEUP_MP_EXTENDED = 7;
-const LINEUP_MP_EXTENDED_AVATAR_IDS = [1408, 1510];
-const LINEUP_AVATAR_HP = 10000;
-const LINEUP_SP = 10000;
-const LINEUP_INDEX = 0;
-const TIERCE_DEFAULT_ROSTERS = [[1508], [1509], [1510]];
-function freshState() {
-    return {
-        blessings: [],
-        onChallenge: false,
-        mode: 0,
-        planeId: 0,
-        floorId: 0,
-        entryId: 0,
-        worldId: 0,
-        monsterId: 0,
-        eventId: 0,
-        groupId: 0,
-        mazeGroupId: 0,
-        stageId: 0,
-        challengeId: 0,
-        buffId: 0,
-        peakHard: true,
-        onPeakKingStage: false,
-        avatarIds: [],
-        savedPeakLineups: new Map(),
-        stageMap: new Map(),
-    };
-}
-const stateBySession = new WeakMap();
-function challengeState(session) {
-    let state = stateBySession.get(session);
-    if (!state) {
-        state = freshState();
-        stateBySession.set(session, state);
-    }
+exports.resetChallengeState = resetChallengeState;
+exports.teamIds = teamIds;
+exports.validTeams = validTeams;
+exports.makeRun = makeRun;
+exports.mazeRun = mazeRun;
+exports.regularKingAvailable = regularKingAvailable;
+exports.kingIsHard = kingIsHard;
+exports.peakRun = peakRun;
+exports.journeyRun = journeyRun;
+exports.phaseLineup = phaseLineup;
+exports.carryVitals = carryVitals;
+exports.lineups = lineups;
+exports.sum = sum;
+exports.snapshot = snapshot;
+exports.tierceView = tierceView;
+exports.trackScene = trackScene;
+exports.activate = activate;
+exports.retry = retry;
+exports.recordKey = recordKey;
+const challenge_equipment_1 = require("./challenge-equipment");
+const lineup_mgr_1 = require("./lineup_mgr");
+const avatar_mgr_1 = require("./avatar_mgr");
+const scene_mgr_1 = require("./scene_mgr");
+const seasons_1 = require("./seasons");
+const sessions = new WeakMap();
+function challengeState(s) {
+    let state = sessions.get(s);
+    if (!state)
+        sessions.set(s, (state = {}));
     return state;
 }
-function resetChallengeState(session) {
-    const state = challengeState(session);
-    state.onChallenge = false;
-    state.mode = 0;
-    state.planeId = 0;
-    state.floorId = 0;
-    state.entryId = 0;
-    state.worldId = 0;
-    state.monsterId = 0;
-    state.eventId = 0;
-    state.groupId = 0;
-    state.mazeGroupId = 0;
-    state.stageId = 0;
-    state.challengeId = 0;
-    state.buffId = 0;
-    state.blessings = [];
-    state.avatarIds = [];
-    session.challengeId = 0;
-    session.challengePeakId = 0;
-    session.challengeTierceId = 0;
+function currentRun(s) {
+    return challengeState(s).run;
 }
-function isChallengeMode(session) {
-    return challengeState(session).onChallenge;
+function currentPhase(s) {
+    const r = currentRun(s);
+    return r?.phases[r.index];
 }
-function enterChallengeMode(session) {
-    challengeState(session).onChallenge = true;
+function isChallengeMode(s) {
+    return !!currentRun(s);
 }
-function challengeStageId(session) {
-    return challengeState(session).stageId;
+function challengeStageId(s) {
+    return currentRun(s)?.currentEvent ?? 0;
 }
-function challengeBlessings(session) {
-    return challengeState(session).blessings;
+function challengeBlessings(s) {
+    return currentPhase(s)?.tags ?? [];
 }
-function challengeAvatarIds(session) {
-    return challengeState(session).avatarIds;
+function challengeAvatarIds(s) {
+    return currentPhase(s)?.lineup ?? challengeState(s).draft?.lineup ?? [];
 }
-function setChallengeBuffId(session, buffId) {
-    challengeState(session).buffId = buffId;
+function challengeBuffId(s) {
+    return currentPhase(s)?.buffId ?? challengeState(s).draft?.buffId ?? 0;
 }
-function challengeBuffId(session) {
-    return challengeState(session).buffId;
+function loadStageInfo(s, id, index) {
+    challengeState(s).draft = (0, seasons_1.progress)(s).stageMap.get(id)?.[index];
 }
-function setChallengeId(session, challengeId) {
-    challengeState(session).challengeId = challengeId;
-}
-function currentChallengeId(session) {
-    return challengeState(session).challengeId;
-}
-function challengeMode(session) {
-    return challengeState(session).mode;
-}
-function isPureFiction(challengeId) {
-    return challengeId > PF_MIN_ID && challengeId < PF_MAX_ID;
-}
-function isApocalypticShadow(challengeId) {
-    return challengeId > AS_MIN_ID;
-}
-function isChallengePeakHard(session) {
-    const state = challengeState(session);
-    return state.peakHard && state.onPeakKingStage;
-}
-function setChallengePeakHard(session, hard) {
-    challengeState(session).peakHard = hard;
-}
-function setPeakKingStage(session, on) {
-    challengeState(session).onPeakKingStage = on;
-}
-function challengeSceneIds(session) {
-    const state = challengeState(session);
-    return [
-        state.planeId,
-        state.floorId,
-        state.entryId,
-        state.worldId,
-        state.monsterId,
-        state.eventId,
-        state.groupId,
-        state.mazeGroupId,
-    ];
-}
-function challengePeakSceneIds(session) {
-    const state = challengeState(session);
-    return [
-        state.planeId,
-        state.floorId,
-        state.entryId,
-        state.monsterId,
-        state.eventId,
-        state.groupId,
-        state.mazeGroupId,
-    ];
-}
-function calChallengePeakEventId(session, eventId) {
-    return isChallengePeakHard(session) ? eventId + 1 : eventId;
-}
-function setChallengeInfo(session, floorId, worldId, monsterId, eventId, groupId, mazeGroupId, planeId, entryId) {
-    const state = challengeState(session);
-    state.floorId = floorId;
-    state.worldId = worldId;
-    state.monsterId = monsterId;
-    state.eventId = eventId;
-    state.groupId = groupId;
-    state.mazeGroupId = mazeGroupId;
-    state.planeId = planeId;
-    state.entryId = entryId;
-    state.stageId = eventId;
-}
-function setChallengePeakInfo(session, floorId, monsterId, eventId, groupId, mazeGroupId, planeId, entryId) {
-    const state = challengeState(session);
-    state.floorId = floorId;
-    state.monsterId = monsterId;
-    state.eventId = eventId;
-    state.groupId = groupId;
-    state.mazeGroupId = mazeGroupId;
-    state.planeId = planeId;
-    state.entryId = entryId;
-    state.stageId = eventId;
-}
-function addBlessings(session, ids) {
-    challengeState(session).blessings.push(...ids);
-}
-function setChallengeMode(session, mode) {
-    challengeState(session).mode = mode;
-}
-function lastId(list) {
-    return list && list.length > 0 ? list[list.length - 1] : 0;
-}
-function appendChallengeAvatars(session, ids) {
-    challengeState(session).avatarIds.push(...ids);
-}
-function matchingPlanes(session, floorId) {
-    const planes = [];
-    for (const plane of session.config.mazePlane.values()) {
-        if ((plane.FloorIDList ?? []).includes(floorId))
-            planes.push(plane);
+function resetChallengeState(s) {
+    const st = challengeState(s);
+    delete st.run;
+    delete st.draft;
+    s.challengeId = s.challengePeakId = s.challengeTierceId = 0;
+    if (s.state) {
+        s.state.currentChallengeId = 0;
+        s.state.challengePeakActive = false;
     }
-    return planes;
 }
-function lineupAvatar(json, avatarId, slot) {
-    const avatar = json.avatar(avatarId);
+function teamIds(list = []) {
+    return list.map((x) => Number(x?.id ?? x));
+}
+function validTeams(s, teams, trialIds = new Set()) {
+    const seen = new Set();
+    return (teams.length > 0 &&
+        teams.every((t) => t.lineup.length > 0 &&
+            t.lineup.length <= 4 &&
+            t.lineup.every((id) => {
+                const base = (0, scene_mgr_1.getBaseAvatarId)(id);
+                if (!Number.isInteger(id) ||
+                    id <= 0 ||
+                    seen.has(base) ||
+                    (!trialIds.has(id) && !s.data.getDataJson().avatar((0, avatar_mgr_1.currentPathId)(s, id))))
+                    return false;
+                seen.add(base);
+                return true;
+            })));
+}
+function makeRun(kind, mode, group, id, phases, limit, targets, index = 0, single = false, hard = false) {
     return {
-        id: avatarId,
-        slot,
-        satiety: 0,
-        hp: LINEUP_AVATAR_HP,
-        spBar: {
-            curSp: avatar?.sp_value || avatar?.sp_max || LINEUP_SP,
-            maxSp: avatar?.sp_max || LINEUP_SP,
-        },
-        avatarType: AVATAR_FORMAL_TYPE,
+        kind,
+        mode,
+        group,
+        id,
+        phases,
+        limit,
+        targets,
+        index,
+        single,
+        hard,
+        status: 1,
+        cleared: [],
+        stageResults: [],
+        scores: phases.map(() => 0),
+        rounds: phases.map(() => 0),
+        deaths: phases.map(() => 0),
     };
 }
-function buildChallengeLineup(session, avatarIds, extraLineupType) {
-    const json = session.data.getDataJson();
-    const extended = avatarIds.some((id) => LINEUP_MP_EXTENDED_AVATAR_IDS.includes(id));
-    const mp = extended ? LINEUP_MP_EXTENDED : LINEUP_MP;
-    const lineup = {
-        mp,
-        maxMp: mp,
-        name: '',
-        extraLineupType,
-        isVirtual: false,
-        leaderSlot: 0,
-        avatarList: avatarIds.map((avatarId, slot) => lineupAvatar(json, avatarId, slot)),
-    };
-    session.lineups[LINEUP_INDEX] = [...avatarIds];
+function mazeRoom(row, i, third) {
+    if (i === 2 && third)
+        return {
+            entry: third.MapEntranceID,
+            group: third.MazeGroupID,
+            events: third.EventIDList,
+            monsters: third.NpcMonsterIDList,
+            instances: third.ConfigList,
+        };
+    return i === 0
+        ? {
+            entry: row.MapEntranceID,
+            group: row.MazeGroupID1,
+            events: row.EventIDList1,
+            monsters: row.NpcMonsterIDList1,
+            instances: row.ConfigList1,
+        }
+        : {
+            entry: row.MapEntranceID2,
+            group: row.MazeGroupID2,
+            events: row.EventIDList2,
+            monsters: row.NpcMonsterIDList2,
+            instances: row.ConfigList2,
+        };
+}
+function mazeRun(s, id, teams, tierce = false, index = 0, single = false, practice = false) {
+    const third = tierce ? s.config.getChallengeTierce(id) : undefined;
+    const row = s.config.getChallenge(tierce ? third?.PreChallengeMazeID : id);
+    if (!row || !(0, seasons_1.inSeason)(s, row.GroupID) || (tierce && !third))
+        return;
+    const mode = (0, seasons_1.modeOf)(row.GroupID);
+    const count = tierce ? 3 : row.StageNum;
+    if (index < 0 || index >= count || !Number.isInteger(index))
+        return;
+    if (teams.length !== count || !validTeams(s, single ? [teams[index]] : teams))
+        return;
+    const catalog = s.config.combat.rows;
+    const story = catalog.story.find((r) => r.ID === row.ID);
+    const pf = catalog.pfBuff.find((r) => r.GroupID === row.GroupID);
+    const boss = catalog.asBuff.find((r) => r.GroupID === row.GroupID);
+    const phases = [];
+    for (let i = 0; i < count; i++) {
+        const team = teams[i], buff = team.buffId;
+        const allowed = mode === 'pf'
+            ? [...(pf?.BuffList ?? []), ...(pf?.Sub ?? [])]
+            : mode === 'as'
+                ? [boss?.BuffList1, boss?.BuffList2, boss?.BuffList3][i]
+                : [];
+        if ((!single || i === index) && buff && !allowed?.includes(buff))
+            return;
+        const tags = [...new Set([row.MazeBuffID, buff].filter(Boolean))];
+        phases.push({
+            ...mazeRoom(row, i, third),
+            buffId: buff,
+            lineup: team.lineup.map((id) => (0, avatar_mgr_1.currentPathId)(s, id)),
+            tags,
+            targets: third?.BattleTargetID ?? story?.BattleTargetID ?? [],
+        });
+    }
+    const run = makeRun(tierce ? 'tierce' : 'maze', mode, row.GroupID, id, phases, third?.Rounds ?? story?.TurnLimit ?? row.ChallengeCountDown ?? 30, third?.ChallengeTargetID ?? row.ChallengeTargetID, index, single);
+    if (practice)
+        run.practice = true;
+    run.clearScore = third?.ClearScore ?? story?.ClearScore;
+    if (mode === 'as' && !tierce) {
+        for (const phase of phases) {
+            if (phase.lineup.length)
+                phase.gear = (0, challenge_equipment_1.captureEquipment)(s, phase.lineup);
+        }
+    }
+    return run;
+}
+function regularKingAvailable(_s, _group) {
+    return true;
+}
+function kingIsHard(s, group) {
+    return !!(0, seasons_1.progress)(s).peakHard.get(group.ID);
+}
+function peakRun(s, id, ids, buffId) {
+    const group = s.config.challengePeakGroupConfig.get((0, seasons_1.selected)(s, 'peak'));
+    const peak = s.config.getChallengePeak(id);
+    const isBoss = group?.BossLevelID === id;
+    if (!peak || !group || !(isBoss || group.PreLevelIDList.includes(id)))
+        return;
+    const boss = s.config.challengePeakBossConfig.get(id);
+    if (buffId && !boss?.BuffList?.includes(buffId))
+        return;
+    const hard = isBoss && kingIsHard(s, group);
+    const saved = (0, seasons_1.progress)(s);
+    const team = ids.length
+        ? ids
+        : saved.peakTeams.get(id) ??
+            saved.records.get('peak:' + group.ID + ':' + id + (hard ? ':hard' : ''))?.teams[0] ??
+            [];
+    if (!isBoss) {
+        const other = group.PreLevelIDList.filter((otherId) => otherId !== id)
+            .flatMap((otherId) => saved.peakTeams.get(otherId) ?? saved.records.get('peak:' + group.ID + ':' + otherId)?.teams[0] ?? [])
+            .map(scene_mgr_1.getBaseAvatarId);
+        if (team.some((avatar) => other.includes((0, scene_mgr_1.getBaseAvatarId)(avatar))))
+            return;
+    }
+    if (!validTeams(s, [{ lineup: team, buffId }]))
+        return;
+    const events = hard ? boss.HardEventIDList : peak.EventIDList;
+    const monsters = events.map((e) => {
+        const wave = s.config.getStage(e)?.MonsterList.at(-1) ?? [];
+        const models = wave.map((mid) => (mid >= 100000000 ? Math.floor(mid / 100) : mid));
+        const priority = (id, i) => (Math.floor(id / 1000) % 10) * 10 - Math.abs(i - Math.floor(models.length / 2));
+        return models.reduce((best, id, i) => (priority(id, i) > priority(best, models.indexOf(best)) ? id : best), 0);
+    });
+    const rules = s.config.combat.rows.rules;
+    const limit = hard ? rules.hardTurns : isBoss ? rules.bossTurns : rules.mobTurns;
+    return makeRun('peak', 'peak', group.ID, id, [
+        {
+            entry: 3013501,
+            group: 8,
+            events,
+            monsters,
+            instances: [200001],
+            lineup: team.map((id) => (0, avatar_mgr_1.currentPathId)(s, id)),
+            gear: (0, challenge_equipment_1.captureEquipment)(s, team.map(id => (0, avatar_mgr_1.currentPathId)(s, id))),
+            buffId,
+            tags: [...new Set([...(hard ? boss.HardTagList : peak.TagList), buffId].filter(Boolean))],
+            targets: hard ? [boss.HardTarget] : peak.NormalTargetList.slice(),
+        },
+    ], limit, peak.NormalTargetList, 0, false, hard);
+}
+function journeyRun(s, group, node, ids, trialIds) {
+    const rows = s.config.combat.rows;
+    const season = rows.horiz.find((r) => r.ID === group);
+    if (!season ||
+        group !== (0, seasons_1.selected)(s, 'journey') ||
+        !rows.routes.some((r) => season.Groups.includes(r.ID) && r.Nodes.includes(node)) ||
+        !validTeams(s, [{ lineup: ids, buffId: 0 }], trialIds))
+        return;
+    const row = rows.nodes.find((r) => r.ID === node);
+    if (!row)
+        return;
+    return makeRun('journey', 'journey', group, node, [
+        {
+            lineup: ids.map((id) => (0, avatar_mgr_1.currentPathId)(s, id)),
+            buffId: 0,
+            entry: row.MapEntranceID,
+            group: row.MazeGroupID,
+            monsters: row.NpcMonsterIDList,
+            instances: row.ConfigList,
+            events: row.EventIDList,
+            tags: [...row.Tags, ...row.Buffs].filter(Boolean),
+            targets: [row.Target1, row.Target2],
+        },
+    ], 30, [row.Target1, row.Target2]);
+}
+function phaseLineup(run, i = run.index) {
+    const phase = run.phases[i];
+    const lineup = (0, lineup_mgr_1.buildLineup)({
+        avatarIds: phase.lineup,
+        leaderSlot: phase.leaderSlot,
+        extraLineupType: [1, 3, 4][i] ?? 1,
+    });
+    if (phase.mp !== undefined)
+        lineup.mp = phase.mp;
+    for (const member of lineup.avatarList) {
+        const vitals = phase.vitals?.get((0, scene_mgr_1.getBaseAvatarId)(member.id));
+        member.hp = vitals?.hp ?? 10000;
+        member.spBar.curSp = vitals?.sp ?? 5000;
+    }
     return lineup;
 }
-function createChallengeLineup(session, avatarIds) {
-    const type = (0, value_1.isFirstChallengeNode)(session) ? LINEUP_CHALLENGE : LINEUP_CHALLENGE_2;
-    return buildChallengeLineup(session, avatarIds, type);
+function carryVitals(phase, avatars) {
+    const roster = new Set(phase.lineup.map(scene_mgr_1.getBaseAvatarId));
+    const percent = (value, max, otherwise) => Number.isFinite(value) && Number.isFinite(max) && max > 0
+        ? Math.min(10000, Math.max(0, Math.round((value / max) * 10000)))
+        : otherwise;
+    if (!phase.vitals)
+        phase.vitals = new Map();
+    for (const unit of avatars) {
+        const id = (0, scene_mgr_1.getBaseAvatarId)(unit.id), st = unit.avatarStatus;
+        if (!roster.has(id) || !st)
+            continue;
+        const old = phase.vitals.get(id);
+        phase.vitals.set(id, {
+            hp: percent(st.leftHp, st.maxHp, old?.hp ?? 10000),
+            sp: percent(st.leftSp, st.maxSp, old?.sp ?? 5000),
+        });
+    }
 }
-function createPeakLineup(session, avatarIds) {
-    return buildChallengeLineup(session, avatarIds, LINEUP_CHALLENGE);
+function lineups(run) {
+    if (run.kind === 'maze' && run.single)
+        return [phaseLineup(run)];
+    return run.phases.map((_, i) => phaseLineup(run, i)).filter((l) => l.avatarList.length);
 }
-function createChallenge(session, challengeId, buffId) {
-    const firstNode = (0, value_1.isFirstChallengeNode)(session);
-    const curChallenge = {
-        challengeId,
-        scoreId: isPureFiction(challengeId) ? PF_SCORE_ID : 0,
-        scoreTwo: 0,
-        status: CHALLENGE_STATUS_DOING,
-        extraLineupType: firstNode ? LINEUP_CHALLENGE : LINEUP_CHALLENGE_2,
+function sum(values) {
+    return values.reduce((x, y) => x + y, 0);
+}
+function snapshot(run) {
+    const buffs = run.phases.map((p) => p.buffId);
+    return {
+        challengeId: run.id,
+        status: run.status,
+        roundCount: sum(run.rounds),
+        deadAvatarNum: sum(run.deaths),
+        scoreId: run.scores[0],
+        scoreTwo: run.scores[1] ?? 0,
+        extraLineupType: phaseLineup(run).extraLineupType,
+        stageInfo: run.mode === 'pf'
+            ? { curStoryBuffs: { buffList: buffs } }
+            : run.mode === 'as'
+                ? { curBossBuffs: { buffList: buffs, challengeBossConst: 1 } }
+                : undefined,
     };
-    const challengeConf = session.config.getChallenge(challengeId);
-    if (!challengeConf)
-        return curChallenge;
-    const entranceId = firstNode ? challengeConf.MapEntranceID : challengeConf.MapEntranceID2;
-    const entrance = session.config.getEntrance(entranceId);
-    if (!entrance)
-        return curChallenge;
-    for (const plane of matchingPlanes(session, entrance.FloorID)) {
-        if (firstNode) {
-            if (isPureFiction(challengeId)) {
-                const buffList = [buffId, challengeConf.MazeBuffID ?? 0];
-                addBlessings(session, buffList);
-                curChallenge.stageInfo = { curStoryBuffs: { buffList } };
-                setChallengeMode(session, 1);
-            }
-            else if (isApocalypticShadow(challengeId)) {
-                const buffList = [buffId, challengeConf.MazeBuffID ?? 0];
-                addBlessings(session, buffList);
-                curChallenge.stageInfo = {
-                    curBossBuffs: { buffList, challengeBossConst: 1 },
-                };
-                setChallengeMode(session, 2);
-            }
-            setChallengeInfo(session, entrance.FloorID, plane.WorldID, lastId(challengeConf.NpcMonsterIDList1), lastId(challengeConf.EventIDList1), challengeConf.MazeGroupID1, challengeConf.MazeGroupID1, plane.PlaneID, challengeConf.MapEntranceID);
-            continue;
-        }
-        const mazeGroupId2 = challengeConf.MazeGroupID2;
-        if (mazeGroupId2 === undefined || mazeGroupId2 === null) {
-            console.warn(`[challenge] challenge id ${challengeId} does not support the 2nd node; ` +
-                'switch back with /node');
-            continue;
-        }
-        if (isPureFiction(challengeId)) {
-            const buffList = [challengeConf.MazeBuffID ?? 0, buffId];
-            addBlessings(session, buffList);
-            curChallenge.stageInfo = { curStoryBuffs: { buffList } };
-            setChallengeMode(session, 1);
-        }
-        else if (isApocalypticShadow(challengeId)) {
-            const buffList = [challengeConf.MazeBuffID ?? 0, buffId];
-            addBlessings(session, buffList);
-            curChallenge.stageInfo = { curBossBuffs: { buffList, challengeBossConst: 1 } };
-            setChallengeMode(session, 2);
-        }
-        setChallengeInfo(session, entrance.FloorID, plane.WorldID, lastId(challengeConf.NpcMonsterIDList2), lastId(challengeConf.EventIDList2), mazeGroupId2, mazeGroupId2, plane.PlaneID, challengeConf.MapEntranceID2);
-    }
-    return curChallenge;
 }
-function createChallengePeak(session, peakId, buffId) {
-    const peak = session.config.getChallengePeak(peakId);
-    if (!peak)
-        return;
-    const entrance = session.config.getEntrance(peak.MapEntranceID);
-    if (!entrance)
-        return;
-    if (buffId !== 0)
-        addBlessings(session, [buffId]);
-    if (isChallengePeakHard(session)) {
-        for (const boss of session.config.challengePeakBossConfig.values()) {
-            if (boss.ID === peakId)
-                addBlessings(session, boss.HardTagList ?? []);
-        }
-    }
-    else {
-        addBlessings(session, peak.TagList ?? []);
-    }
-    setChallengePeakInfo(session, entrance.FloorID, lastId(peak.NpcMonsterIDList), calChallengePeakEventId(session, lastId(peak.EventIDList)), peak.MazeGroupID, peak.MazeGroupID, entrance.PlaneID, peak.MapEntranceID);
+function tierceView(run) {
+    return { challengeId: run.id, stageIndex: run.index, isSingleStage: run.single, lineupList: lineups(run) };
 }
-function tierceStageParams(challengeConf, tierce, stageIndex) {
-    switch (stageIndex) {
-        case 0:
-            return {
-                npcMonsterId: lastId(challengeConf.NpcMonsterIDList1),
-                eventId: lastId(challengeConf.EventIDList1),
-                mazeGroupId: challengeConf.MazeGroupID1,
-                mapEntranceId: challengeConf.MapEntranceID,
-            };
-        case 1:
-            return {
-                npcMonsterId: lastId(challengeConf.NpcMonsterIDList2),
-                eventId: lastId(challengeConf.EventIDList2),
-                mazeGroupId: challengeConf.MazeGroupID1,
-                mapEntranceId: challengeConf.MapEntranceID,
-            };
-        case 2:
-            return {
-                npcMonsterId: lastId(tierce.NpcMonsterIDList),
-                eventId: lastId(tierce.EventIDList),
-                mazeGroupId: challengeConf.MazeGroupID1,
-                mapEntranceId: challengeConf.MapEntranceID,
-            };
-        default:
-            return null;
-    }
-}
-function createChallengeTierce(session, challengeId, isSingleStage, stageIndex, buffId, lineup) {
-    const curTierce = {
-        challengeId,
-        isSingleStage,
-        lineupList: [lineup],
+function trackScene(s, scene) {
+    const { planeId, floorId, entryId, leaderEntityId, gameModeType } = scene;
+    s.scene = {
+        planeId,
+        floorId,
+        entryId,
+        leaderEntityId,
+        gameModeType,
+        entityIds: (0, scene_mgr_1.collectEntityIds)(scene),
+        monsterEvents: (0, scene_mgr_1.collectMonsterEvents)(scene),
     };
-    const challengeConf = session.config.getChallenge(challengeId - 1);
-    const tierce = session.config.getChallengeTierce(challengeId);
-    if (!challengeConf || !tierce)
-        return curTierce;
-    const entrance = session.config.getEntrance(challengeConf.MapEntranceID);
-    if (!entrance)
-        return curTierce;
-    for (const plane of matchingPlanes(session, entrance.FloorID)) {
-        if (isPureFiction(challengeId)) {
-            addBlessings(session, [buffId, challengeConf.MazeBuffID ?? 0]);
-            setChallengeMode(session, 1);
-        }
-        else if (isApocalypticShadow(challengeId)) {
-            addBlessings(session, [buffId, challengeConf.MazeBuffID ?? 0]);
-            setChallengeMode(session, 2);
-        }
-        const params = tierceStageParams(challengeConf, tierce, stageIndex);
-        if (!params)
-            continue;
-        setChallengeInfo(session, entrance.FloorID, plane.WorldID, params.npcMonsterId, params.eventId, params.mazeGroupId, params.mazeGroupId, plane.PlaneID, params.mapEntranceId);
-    }
-    return curTierce;
 }
-function saveStageInfoList(session, challengeId, stageInfoList) {
-    const stages = (stageInfoList ?? []).map((info) => ({
-        lineup: (info?.tierceAvatarIdList ?? info?.lineup ?? []).map((avatar) => avatar?.id ?? 0),
-        buffId: info?.buffId ?? 0,
-    }));
-    challengeState(session).stageMap.set(challengeId, stages);
+function activate(s, run) {
+    const checked = run?.single ? [run.phases[run.index]].filter(Boolean) : run?.phases;
+    if (!run ||
+        s.battle ||
+        !checked?.length ||
+        checked.some((p) => {
+            const room = s.config.combat.room(p.entry, p.group);
+            return (!room ||
+                !p.events?.length ||
+                p.events.some((e, i) => !p.monsters?.[i] ||
+                    !room.monsters[p.instances?.[i]] ||
+                    !s.config.getStage(e)?.MonsterList?.length));
+        }))
+        return false;
+    const phase = run.phases[run.index];
+    if (!phase.lineup.length)
+        return false;
+    run.scene = (0, scene_mgr_1.createChallengeScene)(phase.lineup, phase, s.state.uid, run.cleared);
+    if (phase.leaderSlot)
+        run.scene.leaderEntityId = 100000 + (0, scene_mgr_1.getBaseAvatarId)(phase.lineup[phase.leaderSlot]);
+    run.currentEvent = phase.events.find((e) => !run.cleared.includes(e));
+    resetChallengeState(s);
+    challengeState(s).run = run;
+    if (run.kind === 'peak')
+        s.challengePeakId = run.id;
+    else if (run.kind === 'tierce')
+        s.challengeTierceId = run.id;
+    else
+        s.challengeId = run.id;
+    s.state.currentChallengeId = run.id;
+    s.state.challengePeakActive = run.kind === 'peak';
+    s.lineups[0] = [...phase.lineup];
+    trackScene(s, run.scene);
+    return true;
 }
-function loadStageInfo(session, challengeId, stageIndex) {
-    const state = challengeState(session);
-    const stages = state.stageMap.get(challengeId);
-    if (!stages) {
-        const defaults = TIERCE_DEFAULT_ROSTERS[stageIndex];
-        if (!defaults)
-            return;
-        state.avatarIds = [...defaults];
-        state.buffId = 0;
-        return;
-    }
-    if (stageIndex >= stages.length)
-        return;
-    const stage = stages[stageIndex];
-    state.avatarIds = [...stage.lineup];
-    state.buffId = stage.buffId;
+function retry(s, run) {
+    if (!run || s.battle)
+        return false;
+    const i = run.index;
+    run.rounds[i] = run.scores[i] = run.deaths[i] = 0;
+    delete run.phases[i].vitals;
+    delete run.phases[i].mp;
+    delete run.phases[i].leaderSlot;
+    run.status = 1;
+    delete run.journeySettlement;
+    delete run.journeyFirstClear;
+    delete run.waitingNext;
+    delete run.pendingRecord;
+    delete run.finalTargets;
+    delete run.confirmed;
+    run.stageResults = run.stageResults.filter(stage => stage.stageIndex !== i);
+    run.cleared = [];
+    return activate(s, run);
 }
-function savePeakLineup(session, peakId, avatarIds) {
-    challengeState(session).savedPeakLineups.set(peakId, [...avatarIds]);
+function recordKey(run) {
+    return run.kind + ':' + run.group + ':' + run.id + (run.hard ? ':hard' : '');
 }
-function loadPeakLineup(session, peakId) {
-    const saved = challengeState(session).savedPeakLineups.get(peakId);
-    if (saved)
-        appendChallengeAvatars(session, saved);
-}
-function peakGroupsWithBoss(session) {
-    const bossById = new Map();
-    for (const boss of session.config.challengePeakBossConfig.values())
-        bossById.set(boss.ID, boss);
-    const out = [];
-    for (const group of session.config.challengePeakGroupConfig.values()) {
-        const boss = bossById.get(group.BossLevelID);
-        if (boss)
-            out.push({ group, boss });
-    }
-    return out;
-}
-//# sourceMappingURL=challenge_mgr.js.map

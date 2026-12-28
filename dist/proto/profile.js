@@ -33,7 +33,8 @@ function selectedVersion() {
     if (process.env.SASR_PROTOCOL_VERSION)
         return process.env.SASR_PROTOCOL_VERSION;
     try {
-        return JSON.parse(fs.readFileSync(path.resolve(process.env.SASR_CONFIG || 'server.config.json'), 'utf8')).protocolVersion || '4.8.51';
+        return (JSON.parse(fs.readFileSync(path.resolve(process.env.SASR_CONFIG || 'server.config.json'), 'utf8'))
+            .protocolVersion || '4.8.51');
     }
     catch {
         return '4.8.51';
@@ -71,4 +72,3 @@ function protocolCommands(legacy) {
         result['Cmd' + name] = id;
     return result;
 }
-//# sourceMappingURL=profile.js.map

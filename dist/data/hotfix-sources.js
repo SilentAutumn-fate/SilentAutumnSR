@@ -246,4 +246,3 @@ function splitList(value) {
         .map((part) => part.trim())
         .filter((part) => part.length > 0);
 }
-//# sourceMappingURL=hotfix-sources.js.map

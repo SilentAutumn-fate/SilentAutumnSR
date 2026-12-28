@@ -23,7 +23,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.JsonData = exports.BattleConfigJson = exports.BattleTypeJson = exports.BattleBuffJson = exports.MonsterJson = exports.AvatarJson = exports.LightconeJson = exports.RelicJson = void 0;
+exports.JsonData = exports.AvatarJson = exports.LightconeJson = exports.RelicJson = void 0;
 exports.resolveDataPath = resolveDataPath;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
@@ -119,24 +119,17 @@ class LightconeJson {
 }
 exports.LightconeJson = LightconeJson;
 class AvatarJson {
-    constructor(owner_uid, avatar_id, data, level, promotion, techniques, sp_value, sp_max) {
+    constructor(owner_uid, avatar_id, data, level, promotion, sp_value, sp_max) {
         this.owner_uid = owner_uid;
         this.avatar_id = avatar_id;
         this.data = data;
         this.level = level;
         this.promotion = promotion;
-        this.techniques = techniques;
         this.sp_value = sp_value;
         this.sp_max = sp_max;
     }
     static fromJson(json) {
-        return new AvatarJson(json.owner_uid ?? 0, json.avatar_id, { rank: json.data?.rank ?? 0, skills: json.data?.skills ?? {} }, json.level, json.promotion, json.techniques ?? [], json.sp_value ?? 10000, json.sp_max ?? 10000);
-    }
-    skilltreeList() {
-        return Object.entries(this.data.skills).map(([pointId, level]) => ({
-            pointId: Number(pointId),
-            level: Number(level),
-        }));
+        return new AvatarJson(json.owner_uid ?? 0, json.avatar_id, { rank: json.data?.rank ?? 0, skills: json.data?.skills ?? {} }, json.level, json.promotion, json.sp_value ?? 10000, json.sp_max ?? 10000);
     }
     toAvatarProto(lightcone) {
         return {
@@ -162,29 +155,6 @@ class AvatarJson {
             unkEnhancedId: 0,
         };
     }
-    toBattleAvatarProto(index, lightcone, relics = []) {
-        const battleAvatar = {
-            index,
-            avatarType: 1,
-            id: this.avatar_id,
-            level: this.level,
-            rank: this.data.rank,
-            skilltreeList: this.skilltreeList(),
-            equipmentList: lightcone ? [lightcone.toBattleEquipmentProto()] : [],
-            hp: 10000,
-            promotion: this.promotion,
-            relicList: relics.map((r) => r.toBattleRelicProto()),
-            worldLevel: 6,
-            spBar: { curSp: this.sp_value || 10000, maxSp: this.sp_max || 10000 },
-        };
-        const buffs = this.techniques.map((buffId) => ({
-            waveFlag: 0xffffffff,
-            ownerIndex: index,
-            level: 1,
-            id: buffId,
-        }));
-        return [battleAvatar, buffs];
-    }
     toLineupAvatarProto(slot) {
         return {
             id: this.avatar_id,
@@ -197,83 +167,11 @@ class AvatarJson {
     }
 }
 exports.AvatarJson = AvatarJson;
-class MonsterJson {
-    constructor(monster_id, level, amount) {
-        this.monster_id = monster_id;
-        this.level = level;
-        this.amount = amount;
-    }
-    static fromJson(json) {
-        return new MonsterJson(json.monster_id, json.level, json.amount ?? 1);
-    }
-    toSceneMonster() {
-        return { monsterId: this.monster_id, maxHp: 0, curHp: 0 };
-    }
-    static toSceneMonsterWave(waveIndex, monsters) {
-        return {
-            waveIndex: waveIndex < 1 ? waveIndex + 1 : waveIndex,
-            monsterParam: {
-                level: monsters.reduce((max, m) => Math.max(max, m.level), 0),
-            },
-            monsterList: monsters.map((m) => m.toSceneMonster()),
-        };
-    }
-    static toSceneMonsterWaves(monsters) {
-        return monsters.map((wave, index) => MonsterJson.toSceneMonsterWave(index + 1, wave));
-    }
-}
-exports.MonsterJson = MonsterJson;
-class BattleBuffJson {
-    constructor(level, id, dynamic_key) {
-        this.level = level;
-        this.id = id;
-        this.dynamic_key = dynamic_key;
-    }
-    static fromJson(json) {
-        return new BattleBuffJson(json.level, json.id, json.dynamic_key);
-    }
-    toBattleBuffProto() {
-        return {
-            id: this.id,
-            level: this.level,
-            waveFlag: 0xffffffff,
-            ownerIndex: 0xffffffff,
-            dynamicValues: this.dynamic_key
-                ? { [this.dynamic_key.key]: this.dynamic_key.value }
-                : {},
-        };
-    }
-}
-exports.BattleBuffJson = BattleBuffJson;
-var BattleTypeJson;
-(function (BattleTypeJson) {
-    BattleTypeJson[BattleTypeJson["Default"] = 0] = "Default";
-    BattleTypeJson[BattleTypeJson["MOC"] = 1] = "MOC";
-    BattleTypeJson[BattleTypeJson["PF"] = 2] = "PF";
-    BattleTypeJson[BattleTypeJson["SU"] = 3] = "SU";
-    BattleTypeJson[BattleTypeJson["AS"] = 4] = "AS";
-})(BattleTypeJson || (exports.BattleTypeJson = BattleTypeJson = {}));
-class BattleConfigJson {
-    constructor(battle_type, blessings, custom_stats, cycle_count, stage_id, path_resonance_id, monsters) {
-        this.battle_type = battle_type;
-        this.blessings = blessings;
-        this.custom_stats = custom_stats;
-        this.cycle_count = cycle_count;
-        this.stage_id = stage_id;
-        this.path_resonance_id = path_resonance_id;
-        this.monsters = monsters;
-    }
-    static fromJson(json) {
-        return new BattleConfigJson(json?.battle_type ?? 'Default', (json?.blessings ?? []).map(BattleBuffJson.fromJson), json?.custom_stats ?? [], json?.cycle_count ?? 30, json?.stage_id ?? 0, json?.path_resonance_id ?? 0, (json?.monsters ?? []).map((wave) => wave.map(MonsterJson.fromJson)));
-    }
-}
-exports.BattleConfigJson = BattleConfigJson;
 class JsonData {
     constructor() {
         this.lightcones = [];
         this.relics = [];
         this.avatars = {};
-        this.battle_config = BattleConfigJson.fromJson({});
     }
     loadFromObject(jsonData) {
         this.lightcones = (jsonData.lightcones ?? []).map(LightconeJson.fromJson);
@@ -282,7 +180,6 @@ class JsonData {
             key,
             AvatarJson.fromJson(value),
         ]));
-        this.battle_config = BattleConfigJson.fromJson(jsonData.battle_config ?? {});
         return this;
     }
     async loadJson(filePath) {

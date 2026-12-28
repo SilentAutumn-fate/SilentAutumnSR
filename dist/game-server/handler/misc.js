@@ -25,6 +25,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.handlers = void 0;
 exports.onPlayerHeartBeatCsReq = onPlayerHeartBeatCsReq;
+const seasons_1 = require("../manager/seasons");
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const cmdId_1 = require("../../proto/cmdId");
@@ -100,11 +101,10 @@ async function onPlayerHeartBeatCsReq(req, session) {
     await session.sendRsp(cmdId_1.CmdID.CmdPlayerHeartBeatScRsp, {
         retcode: 0,
         clientTimeMs: req?.clientTimeMs ?? 0,
-        serverTimeMs: now,
+        serverTimeMs: (0, seasons_1.gameTime)(session),
         downloadData: { version, time: now, data },
     });
 }
 exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdPlayerHeartBeatCsReq, action: onPlayerHeartBeatCsReq },
 ];
-//# sourceMappingURL=misc.js.map

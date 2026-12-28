@@ -8,6 +8,7 @@ exports.onContentPackageGetDataCsReq = onContentPackageGetDataCsReq;
 exports.onSetClientPausedCsReq = onSetClientPausedCsReq;
 exports.onGetArchiveDataCsReq = onGetArchiveDataCsReq;
 exports.onGetUpdatedArchiveDataCsReq = onGetUpdatedArchiveDataCsReq;
+const seasons_1 = require("../manager/seasons");
 const cmdId_1 = require("../../proto/cmdId");
 const CONTENT_PACKAGE_IDS = [
     200001, 200002, 200003, 200004, 200005, 200006, 200007, 200008, 200009, 200010, 200011, 200012,
@@ -19,7 +20,11 @@ const CONTENT_PACKAGE_IDS = [
 const CONTENT_PACKAGE_RELEASE = 4;
 function contentPackageData(session) {
     const table = session.config.contentPackages;
-    const ids = table ? table.packages.map((entry) => entry.contentId) : CONTENT_PACKAGE_IDS;
+    const ids = table ? table.packages.map((entry) => entry.contentId) : [...CONTENT_PACKAGE_IDS];
+    for (const extra of [...(session.config.combat?.rows.portals ?? []).map((p) => p.content), session.config.combat?.rows.rules.journeyPackage, session.config.grid?.rules.ContentID]) {
+        if (extra && !ids.includes(extra))
+            ids.push(extra);
+    }
     return {
         curContentId: table?.curContentId ?? 0,
         contentPackageList: ids.map((contentId) => ({
@@ -31,8 +36,9 @@ function contentPackageData(session) {
 async function onPlayerGetTokenCsReq(req, session) {
     if (req?.uid)
         session.state.uid = req.uid;
-    if (req?.accountUid)
-        session.state.uid = req.accountUid;
+    const accountUid = Number(req?.accountUid);
+    if (Number.isSafeInteger(accountUid) && accountUid > 0 && accountUid <= 0xffffffff)
+        session.state.uid = accountUid;
     await session.sendRsp(cmdId_1.CmdID.CmdPlayerGetTokenScRsp, {
         retcode: 0,
         uid: session.state.uid,
@@ -50,7 +56,7 @@ async function onPlayerLoginCsReq(req, session) {
     await session.sendRsp(cmdId_1.CmdID.CmdPlayerLoginScRsp, {
         retcode: 0,
         loginRandom: state.loginRandom,
-        serverTimestampMs: Date.now(),
+        serverTimestampMs: (0, seasons_1.gameTime)(session),
         stamina: state.stamina,
         basicInfo: state.toBasicInfo(),
     });
@@ -106,4 +112,3 @@ exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetArchiveDataCsReq, action: onGetArchiveDataCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetUpdatedArchiveDataCsReq, action: onGetUpdatedArchiveDataCsReq },
 ];
-//# sourceMappingURL=auth.js.map

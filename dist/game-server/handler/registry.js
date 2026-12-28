@@ -8,7 +8,6 @@ exports.dummyList = [
     { req: cmdId_1.CmdID.CmdGetBagCsReq, rsp: cmdId_1.CmdID.CmdGetBagScRsp },
     { req: cmdId_1.CmdID.CmdGetMarkItemListCsReq, rsp: cmdId_1.CmdID.CmdGetMarkItemListScRsp },
     { req: cmdId_1.CmdID.CmdGetAllLineupDataCsReq, rsp: cmdId_1.CmdID.CmdGetAllLineupDataScRsp },
-    { req: cmdId_1.CmdID.CmdGetAllServerPrefsDataCsReq, rsp: cmdId_1.CmdID.CmdGetAllServerPrefsDataScRsp },
     { req: cmdId_1.CmdID.CmdGetRogueInfoCsReq, rsp: cmdId_1.CmdID.CmdGetRogueInfoScRsp },
     { req: cmdId_1.CmdID.CmdGetRogueEndlessActivityDataCsReq, rsp: cmdId_1.CmdID.CmdGetRogueEndlessActivityDataScRsp },
     { req: cmdId_1.CmdID.CmdChessRogueQueryCsReq, rsp: cmdId_1.CmdID.CmdChessRogueQueryScRsp },
@@ -115,5 +114,7 @@ exports.dummyList = [
     { req: cmdId_1.CmdID.CmdGetAssistListCsReq, rsp: cmdId_1.CmdID.CmdGetAssistListScRsp },
     { req: cmdId_1.CmdID.CmdGetFriendAssistListCsReq, rsp: cmdId_1.CmdID.CmdGetFriendAssistListScRsp },
     { req: cmdId_1.CmdID.CmdB51RacingGetDataCsReq, rsp: cmdId_1.CmdID.CmdB51RacingGetDataScRsp },
+    { req: cmdId_1.CmdID.CmdBLCHMANGNEG, rsp: cmdId_1.CmdID.CmdHALGCDDBNEN },
+    { req: cmdId_1.CmdID.CmdFDFNDGOOCGJ, rsp: cmdId_1.CmdID.CmdBGCOEFMFEHA },
+    { req: cmdId_1.CmdID.CmdDHCCFHHMAPH, rsp: cmdId_1.CmdID.CmdNALDCOODMNG },
 ];
-//# sourceMappingURL=registry.js.map

@@ -1,0 +1,1893 @@
+{
+  "tutorial_sub_guide_config": [
+    {
+      "GroupID": 1001,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100101,
+        100102
+      ],
+      "Order": 998,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163905,
+        "Hash64": 18212868757188547349
+      },
+      "TutorialType": 90006
+    },
+    {
+      "GroupID": 1002,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100201,
+        100202
+      ],
+      "TutorialShowType": 4,
+      "Order": 797,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448432,
+        "Hash64": 12510325746624837507
+      },
+      "TutorialType": 90023
+    },
+    {
+      "GroupID": 1003,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100301
+      ],
+      "TutorialShowType": 2,
+      "Order": 997,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1003"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364491,
+        "Hash64": 165830727811276194
+      },
+      "TutorialType": 90009
+    },
+    {
+      "GroupID": 1004,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100401,
+        100402
+      ],
+      "TutorialShowType": 4,
+      "Order": 995,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649018,
+        "Hash64": 15840722008702398715
+      },
+      "TutorialType": 90011
+    },
+    {
+      "GroupID": 1005,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100501,
+        100502
+      ],
+      "TutorialShowType": 4,
+      "Order": 994,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434923,
+        "Hash64": 15761972749090146818
+      },
+      "TutorialType": 90012
+    },
+    {
+      "GroupID": 1006,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100601,
+        100602
+      ],
+      "TutorialShowType": 4,
+      "Order": 993,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150396,
+        "Hash64": 10126421801534995419
+      },
+      "TutorialType": 90019
+    },
+    {
+      "GroupID": 1007,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100701,
+        100702
+      ],
+      "Order": 992,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1007"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234337,
+        "Hash64": 10080896084880850512
+      },
+      "TutorialType": 90019
+    },
+    {
+      "GroupID": 1008,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100801,
+        100802
+      ],
+      "TutorialShowType": 2,
+      "Order": 991,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1008"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949810,
+        "Hash64": 7182415403408103430
+      },
+      "TutorialType": 90008
+    },
+    {
+      "GroupID": 1009,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        100901,
+        100902,
+        100903
+      ],
+      "Order": 981,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1009"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933545,
+        "Hash64": 14620495266097043822
+      }
+    },
+    {
+      "GroupID": 1010,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101001,
+        101002
+      ],
+      "TutorialShowType": 4,
+      "Order": 760,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719451,
+        "Hash64": 18150870024322550569
+      },
+      "TutorialType": 90005
+    },
+    {
+      "GroupID": 1011,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101101,
+        101102
+      ],
+      "TutorialShowType": 4,
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163904,
+        "Hash64": 9630448774706137169
+      }
+    },
+    {
+      "GroupID": 1012,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101201
+      ],
+      "TutorialShowType": 4,
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448431,
+        "Hash64": 16964196935958252936
+      },
+      "TutorialType": 90024
+    },
+    {
+      "GroupID": 1013,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101301,
+        101302
+      ],
+      "TutorialShowType": 4,
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364490,
+        "Hash64": 13791085963902020975
+      },
+      "TutorialType": 90004
+    },
+    {
+      "GroupID": 1014,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101401
+      ],
+      "TutorialShowType": 4,
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649017,
+        "Hash64": 7453027303501244294
+      },
+      "TutorialType": 90010
+    },
+    {
+      "GroupID": 1015,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101501,
+        101502
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1015"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434924,
+        "Hash64": 289313760383596349
+      },
+      "TutorialType": 90022
+    },
+    {
+      "GroupID": 1016,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101601
+      ],
+      "TutorialShowType": 4,
+      "Order": 798,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150397,
+        "Hash64": 2985069770454106347
+      }
+    },
+    {
+      "GroupID": 1017,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101701
+      ],
+      "TutorialShowType": 4,
+      "Order": 799,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234338,
+        "Hash64": 17789709973556791424
+      }
+    },
+    {
+      "GroupID": 1018,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101801
+      ],
+      "TutorialShowType": 2,
+      "Order": 896,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1018"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949811,
+        "Hash64": 83663391397569939
+      },
+      "TutorialType": 90007
+    },
+    {
+      "GroupID": 1019,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        101901
+      ],
+      "TutorialShowType": 2,
+      "Order": 899,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1019"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933544,
+        "Hash64": 685240402776852848
+      }
+    },
+    {
+      "GroupID": 1020,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102001
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1020"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719452,
+        "Hash64": 15620517769471441007
+      }
+    },
+    {
+      "GroupID": 1021,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102101
+      ],
+      "TutorialShowType": 4,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163903,
+        "Hash64": 5051698311138725393
+      }
+    },
+    {
+      "GroupID": 1022,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102201
+      ],
+      "TutorialShowType": 4,
+      "Order": 760,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448430,
+        "Hash64": 12947272685056688380
+      }
+    },
+    {
+      "GroupID": 1023,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102301
+      ],
+      "TutorialShowType": 4,
+      "Order": 740,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364489,
+        "Hash64": 6511227241485389068
+      }
+    },
+    {
+      "GroupID": 1024,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102401,
+        102402
+      ],
+      "TutorialShowType": 4,
+      "Order": 740,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649016,
+        "Hash64": 1101233550190746500
+      }
+    },
+    {
+      "GroupID": 1025,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102501,
+        102502
+      ],
+      "TutorialShowType": 4,
+      "Order": 740,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434925,
+        "Hash64": 8497548046558867378
+      }
+    },
+    {
+      "GroupID": 1026,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102601,
+        102602
+      ],
+      "TutorialShowType": 2,
+      "Order": 897,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1026"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150398,
+        "Hash64": 10333729676563586455
+      },
+      "TutorialType": 90013
+    },
+    {
+      "GroupID": 1027,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102701,
+        102702,
+        102703
+      ],
+      "TutorialShowType": 2,
+      "Order": 898,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1027"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234339,
+        "Hash64": 8945060768246074413
+      }
+    },
+    {
+      "GroupID": 1028,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        102801
+      ],
+      "TutorialShowType": 4,
+      "Order": 759,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949812,
+        "Hash64": 9946003423722604630
+      }
+    },
+    {
+      "GroupID": 1029,
+      "TutorialGuideIDList": [
+        102901
+      ],
+      "TutorialShowType": 2,
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1029"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933543,
+        "Hash64": 11588333118358866000
+      },
+      "TutorialType": 90019
+    },
+    {
+      "GroupID": 1030,
+      "TutorialGuideIDList": [
+        100201,
+        100202
+      ],
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1030"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719453,
+        "Hash64": 13799430311431117642
+      },
+      "TutorialType": 90023
+    },
+    {
+      "GroupID": 1031,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103101
+      ],
+      "TutorialShowType": 4,
+      "Order": 758,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163902,
+        "Hash64": 7130607557622061348
+      }
+    },
+    {
+      "GroupID": 1032,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103201
+      ],
+      "TutorialShowType": 4,
+      "Order": 760,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448429,
+        "Hash64": 6218694508508103171
+      }
+    },
+    {
+      "GroupID": 1033,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103301
+      ],
+      "TutorialShowType": 4,
+      "Order": 758,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364488,
+        "Hash64": 2361046563414021939
+      }
+    },
+    {
+      "GroupID": 1034,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103401
+      ],
+      "TutorialShowType": 4,
+      "Order": 796,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649015,
+        "Hash64": 4511091553825551353
+      }
+    },
+    {
+      "GroupID": 1035,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103501
+      ],
+      "TutorialShowType": 4,
+      "Order": 980,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434926,
+        "Hash64": 17667919785869454139
+      }
+    },
+    {
+      "GroupID": 1036,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103601
+      ],
+      "TutorialShowType": 4,
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150399,
+        "Hash64": 4836844974289728445
+      },
+      "TutorialType": 90002
+    },
+    {
+      "GroupID": 1037,
+      "TutorialGuideIDList": [
+        101201
+      ],
+      "TutorialShowType": 2,
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1012"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234340,
+        "Hash64": 5696425684125721228
+      },
+      "TutorialType": 90024
+    },
+    {
+      "GroupID": 1038,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103801,
+        103802
+      ],
+      "TutorialShowType": 2,
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1038"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949813,
+        "Hash64": 15465241473189675005
+      }
+    },
+    {
+      "GroupID": 1039,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        103901
+      ],
+      "TutorialShowType": 4,
+      "Order": 303,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_2006"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933542,
+        "Hash64": 4176193138576787605
+      }
+    },
+    {
+      "GroupID": 1040,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104001
+      ],
+      "TutorialShowType": 4,
+      "Order": 302,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_2007"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719446,
+        "Hash64": 124557697091907589
+      }
+    },
+    {
+      "GroupID": 1041,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104101
+      ],
+      "TutorialShowType": 4,
+      "Order": 301,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_2008"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163909,
+        "Hash64": 3545823205408232146
+      }
+    },
+    {
+      "GroupID": 1042,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104201,
+        104202
+      ],
+      "TutorialShowType": 4,
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448436,
+        "Hash64": 15180915657562537919
+      }
+    },
+    {
+      "GroupID": 1043,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104301
+      ],
+      "TutorialShowType": 4,
+      "Order": 99,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364495,
+        "Hash64": 18001908240790536482
+      }
+    },
+    {
+      "GroupID": 1044,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104401,
+        104402
+      ],
+      "TutorialShowType": 4,
+      "Order": 98,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649022,
+        "Hash64": 11456879253922701949
+      }
+    },
+    {
+      "GroupID": 1045,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        104501
+      ],
+      "TutorialShowType": 2,
+      "Order": 97,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1045"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434919,
+        "Hash64": 785143283396687492
+      }
+    },
+    {
+      "GroupID": 1046,
+      "TutorialGuideIDList": [
+        100201,
+        100202
+      ],
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1046"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150392,
+        "Hash64": 6428158810139672858
+      },
+      "TutorialType": 90023
+    },
+    {
+      "GroupID": 1047,
+      "TutorialGuideIDList": [
+        102101
+      ],
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1047"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234333,
+        "Hash64": 10145937395131168863
+      }
+    },
+    {
+      "GroupID": 1048,
+      "TutorialGuideIDList": [
+        101201
+      ],
+      "Order": 750,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1048"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949806,
+        "Hash64": 10845120394824711834
+      },
+      "TutorialType": 90024
+    },
+    {
+      "GroupID": 1049,
+      "TutorialGuideIDList": [
+        102401,
+        102402
+      ],
+      "Order": 740,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1049"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933549,
+        "Hash64": 4356550960064524017
+      }
+    },
+    {
+      "GroupID": 1050,
+      "TutorialGuideIDList": [
+        102001
+      ],
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1050"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719447,
+        "Hash64": 8872628739317070634
+      }
+    },
+    {
+      "GroupID": 1051,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105101,
+        105102
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1051"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163908,
+        "Hash64": 17046561731055357792
+      }
+    },
+    {
+      "GroupID": 1052,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105201,
+        105202,
+        105203
+      ],
+      "TutorialShowType": 2,
+      "Order": 895,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1052"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448435,
+        "Hash64": 15436257045360477911
+      },
+      "TutorialType": 90025
+    },
+    {
+      "GroupID": 1053,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105301,
+        105302
+      ],
+      "TutorialShowType": 2,
+      "Order": 990,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1053"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364494,
+        "Hash64": 6332316899871166292
+      },
+      "TutorialType": 90026
+    },
+    {
+      "GroupID": 1054,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105401
+      ],
+      "TutorialShowType": 2,
+      "Order": 989,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1054"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649021,
+        "Hash64": 5536172865691315268
+      },
+      "TutorialType": 90027
+    },
+    {
+      "GroupID": 1055,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105501
+      ],
+      "TutorialShowType": 2,
+      "Order": 740,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1055"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434920,
+        "Hash64": 14497187070611373915
+      },
+      "TutorialType": 90030
+    },
+    {
+      "GroupID": 1056,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105601
+      ],
+      "TutorialShowType": 4,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150393,
+        "Hash64": 14329025225532921856
+      }
+    },
+    {
+      "GroupID": 1057,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105701
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1057"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234334,
+        "Hash64": 8461942744713823039
+      },
+      "TutorialType": 90029
+    },
+    {
+      "GroupID": 1058,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105801,
+        105802
+      ],
+      "TutorialShowType": 2,
+      "Order": 893,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1058"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949807,
+        "Hash64": 11981244417777802109
+      },
+      "TutorialType": 90028
+    },
+    {
+      "GroupID": 1059,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        105901
+      ],
+      "TutorialShowType": 4,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "FiveDimGameMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933548,
+        "Hash64": 4484154211018694124
+      }
+    },
+    {
+      "GroupID": 1060,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106001,
+        106002
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1060"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719448,
+        "Hash64": 6418050923099895496
+      },
+      "TutorialType": 90034
+    },
+    {
+      "GroupID": 1061,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106101,
+        106102
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1061"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163907,
+        "Hash64": 369809610215786058
+      },
+      "TutorialType": 90035
+    },
+    {
+      "GroupID": 1062,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106201
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1062"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448434,
+        "Hash64": 13347823210521347944
+      },
+      "TutorialType": 90036
+    },
+    {
+      "GroupID": 1063,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106301
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1063"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364493,
+        "Hash64": 9559422626365518904
+      },
+      "TutorialType": 90037
+    },
+    {
+      "GroupID": 1064,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106401,
+        106402
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1064"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649020,
+        "Hash64": 13651168793015072701
+      },
+      "TutorialType": 90038
+    },
+    {
+      "GroupID": 1065,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106501,
+        106502
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1065"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713434921,
+        "Hash64": 17131685414546449753
+      },
+      "TutorialType": 90039
+    },
+    {
+      "GroupID": 1066,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106601,
+        106602
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1066"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150394,
+        "Hash64": 12763956222785456227
+      },
+      "TutorialType": 90040
+    },
+    {
+      "GroupID": 1067,
+      "TutorialGuideIDList": [
+        106701
+      ],
+      "TutorialShowType": 2,
+      "Order": 997,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1067"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234335,
+        "Hash64": 2555555840333373338
+      },
+      "TutorialType": 90009
+    },
+    {
+      "GroupID": 1068,
+      "TutorialGuideIDList": [
+        102101
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1068"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949808,
+        "Hash64": 316689677937868436
+      }
+    },
+    {
+      "GroupID": 1069,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        106901
+      ],
+      "TutorialShowType": 2,
+      "Order": 730,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1069"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933547,
+        "Hash64": 14530990668600472216
+      },
+      "TutorialType": 90041
+    },
+    {
+      "GroupID": 1070,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        107001
+      ],
+      "TutorialShowType": 2,
+      "Order": 988,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1070"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719449,
+        "Hash64": 3741403198455494389
+      },
+      "TutorialType": 90042
+    },
+    {
+      "GroupID": 1071,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        107101
+      ],
+      "TutorialShowType": 2,
+      "Order": 987,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1071"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163906,
+        "Hash64": 588763477709776155
+      },
+      "TutorialType": 90043
+    },
+    {
+      "GroupID": 1072,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        107201,
+        107202
+      ],
+      "Order": 797,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1072"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448433,
+        "Hash64": 8203979113617756697
+      }
+    },
+    {
+      "GroupID": 1073,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        107301,
+        107302
+      ],
+      "Order": 797,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1073"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364492,
+        "Hash64": 18416254272334670251
+      }
+    },
+    {
+      "GroupID": 1074,
+      "TutorialGuideIDList": [
+        102601,
+        102602
+      ],
+      "TutorialShowType": 2,
+      "Order": 897,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "5D_1074"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852649019,
+        "Hash64": 4496519873347708310
+      },
+      "TutorialType": 90013
+    },
+    {
+      "GroupID": 2001,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200101,
+        200102,
+        200103,
+        200104,
+        200105
+      ],
+      "TutorialShowType": 2,
+      "Order": 100,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2001"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163742,
+        "Hash64": 11542513386552585465
+      },
+      "TutorialType": 90014
+    },
+    {
+      "GroupID": 2002,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200201,
+        200202
+      ],
+      "TutorialShowType": 4,
+      "Order": 98,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2002"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448269,
+        "Hash64": 11718910732032132640
+      },
+      "TutorialType": 90016
+    },
+    {
+      "GroupID": 2003,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200301
+      ],
+      "TutorialShowType": 2,
+      "Order": 96,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2003"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -449364328,
+        "Hash64": 9973452345007337563
+      },
+      "TutorialType": 90017
+    },
+    {
+      "GroupID": 2004,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200401,
+        200402
+      ],
+      "TutorialShowType": 2,
+      "Order": 95,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2004"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -852648855,
+        "Hash64": 10039392216033038897
+      },
+      "TutorialType": 90018
+    },
+    {
+      "GroupID": 2005,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200501
+      ],
+      "TutorialShowType": 4,
+      "Order": 99,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2005"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 713435086,
+        "Hash64": 645927380044286273
+      },
+      "TutorialType": 90015
+    },
+    {
+      "GroupID": 2006,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200601,
+        200602
+      ],
+      "TutorialShowType": 2,
+      "Order": 94,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2006"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 310150559,
+        "Hash64": 12112753972751942076
+      },
+      "TutorialType": 90021
+    },
+    {
+      "GroupID": 2007,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200701
+      ],
+      "TutorialShowType": 4,
+      "Order": 97,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2001"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1876234500,
+        "Hash64": 14685575166389713822
+      },
+      "TutorialType": 90020
+    },
+    {
+      "GroupID": 2008,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200801
+      ],
+      "TutorialShowType": 2,
+      "Order": 93,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2008"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1472949973,
+        "Hash64": 9427426681835140946
+      },
+      "TutorialType": 90031
+    },
+    {
+      "GroupID": 2009,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        200901,
+        200902,
+        200903
+      ],
+      "TutorialShowType": 2,
+      "Order": 92,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "4D_2009"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1255933382,
+        "Hash64": 4284078417695907139
+      },
+      "TutorialType": 90044
+    },
+    {
+      "GroupID": 3000,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        300001
+      ],
+      "TutorialShowType": 4,
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "RaidenMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1116719516,
+        "Hash64": 8504373218024458528
+      }
+    },
+    {
+      "GroupID": 3001,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        300101,
+        300102
+      ],
+      "TutorialShowType": 2,
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Raiden_3001"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1612163839,
+        "Hash64": 1531571639397305382
+      }
+    },
+    {
+      "GroupID": 3002,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        300201
+      ],
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Raiden_3002"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -2015448366,
+        "Hash64": 16549847683273241307
+      }
+    },
+    {
+      "GroupID": 3100,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        310001
+      ],
+      "TutorialShowType": 4,
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "RaidenMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1591960863,
+        "Hash64": 16861753558263944370
+      }
+    },
+    {
+      "GroupID": 3101,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        310101
+      ],
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Raiden_3101"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 1136922492,
+        "Hash64": 17544757299453635516
+      }
+    },
+    {
+      "GroupID": 3200,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        320001
+      ],
+      "TutorialShowType": 4,
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "RaidenMainPage"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": 834394514,
+        "Hash64": 8913178756740067340
+      }
+    },
+    {
+      "GroupID": 3201,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        320101
+      ],
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Raiden_3201"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -1894488841,
+        "Hash64": 12496120359797159056
+      }
+    },
+    {
+      "GroupID": 3202,
+      "CanReview": true,
+      "TutorialGuideIDList": [
+        320201
+      ],
+      "Order": 999,
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Raiden_3202"
+        }
+      ],
+      "FinishTriggerParams": [],
+      "MessageText": {
+        "Hash": -328404900,
+        "Hash64": 5233728263912582585
+      }
+    }
+  ]
+}

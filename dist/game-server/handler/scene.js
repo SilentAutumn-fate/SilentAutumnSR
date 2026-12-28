@@ -4,6 +4,7 @@ exports.handlers = void 0;
 exports.lineupAvatarIds = lineupAvatarIds;
 exports.createLineup = createLineup;
 exports.onGetCurSceneInfoCsReq = onGetCurSceneInfoCsReq;
+exports.worldScene = worldScene;
 exports.onSceneEntityMoveCsReq = onSceneEntityMoveCsReq;
 exports.onEnterSceneCsReq = onEnterSceneCsReq;
 exports.onGetSceneMapInfoCsReq = onGetSceneMapInfoCsReq;
@@ -20,6 +21,8 @@ exports.onGetEnteredSceneCsReq = onGetEnteredSceneCsReq;
 exports.onInteractPropCsReq = onInteractPropCsReq;
 exports.onChangeEraFlipperDataCsReq = onChangeEraFlipperDataCsReq;
 exports.onSetTrainWorldIdCsReq = onSetTrainWorldIdCsReq;
+const gameplay_portals_1 = require("../manager/gameplay-portals");
+const challenge_mgr_1 = require("../manager/challenge_mgr");
 const cmdId_1 = require("../../proto/cmdId");
 const starrail_1 = require("../../proto/starrail");
 const lineup_mgr_1 = require("../manager/lineup_mgr");
@@ -78,6 +81,8 @@ function positionDelta(a, b) {
     return (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) + Math.abs(a.rotY - b.rotY));
 }
 async function trackPosition(session, position, force = false) {
+    if ((0, challenge_mgr_1.currentRun)(session))
+        return;
     const scratch = scratchOf(session);
     const dataInGame = session.data.getDataInGame();
     scratch.latest = position;
@@ -118,23 +123,37 @@ function pickPlayerMotion(motions, leaderEntityId) {
     return null;
 }
 async function onGetCurSceneInfoCsReq(_req, session) {
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (run)
+        return session.sendRsp(cmdId_1.CmdID.CmdGetCurSceneInfoScRsp, { retcode: 0, scene: run.scene });
+    const scene = worldScene(session);
+    await session.sendRsp(cmdId_1.CmdID.CmdGetCurSceneInfoScRsp, { retcode: 0, scene });
+}
+function worldScene(session) {
     const dataInGame = session.data.getDataInGame();
     const entryId = dataInGame.scene?.entry_id || constants_1.DEFAULT_ENTRY_ID;
     const avatarIds = lineupAvatarIds(session);
     const built = (0, scene_mgr_1.buildScene)({ entryId, avatarIds });
-    (0, map_exploration_1.applySavedPropStates)(built.sceneInfo, dataInGame.propStates);
+    (0, map_exploration_1.applySavedPropStates)(built.sceneInfo, dataInGame.propStates, session.config.portals);
     const saved = dataInGame.position;
     if (saved && !saved.isEmpty() && dataInGame.scene?.entry_id === entryId) {
         (0, scene_mgr_1.setLeaderMotion)(built.sceneInfo, saved);
     }
     rememberScene(session, built);
-    await session.sendRsp(cmdId_1.CmdID.CmdGetCurSceneInfoScRsp, {
-        retcode: 0,
-        scene: built.sceneInfo,
-    });
+    return built.sceneInfo;
 }
 async function onSceneEntityMoveCsReq(req, session) {
     const motions = req?.entityMotionList ?? [];
+    const run = (0, challenge_mgr_1.currentRun)(session);
+    if (run) {
+        const actors = run.scene.entityGroupList[0].entityList;
+        for (const { entityId, motion } of motions) {
+            const actor = actors.find(a => a.entityId === entityId);
+            if (actor && motion)
+                actor.motion = motion;
+        }
+        return session.sendRsp(cmdId_1.CmdID.CmdSceneEntityMoveScRsp, { retcode: 0, entityMotionList: motions });
+    }
     if (process.env.SASR_SCENE_DEBUG === '1') {
         for (const entity of motions) {
             if (entity?.motion && isPlayerWindowEntity(entity.entityId ?? 0)) {
@@ -152,10 +171,19 @@ async function onSceneEntityMoveCsReq(req, session) {
         await trackPosition(session, position);
 }
 async function onEnterSceneCsReq(req, session) {
+    if ((0, challenge_mgr_1.currentRun)(session))
+        return session.sendRsp(cmdId_1.CmdID.CmdEnterSceneScRsp, {
+            retcode: starrail_1.starrail.Retcode.RET_SCENE_ENTRY_ID_NOT_MATCH, sceneIdentifier: req?.sceneIdentifier,
+        });
     const requestedEntryId = req?.entryId ?? 0;
     const requestedFloorId = req?.sceneIdentifier?.floorId || 0;
     const teleportId = req?.teleportId ?? 0;
     let entrance = session.config.getEntrance(requestedEntryId);
+    const portal = session.config.portals?.byMap.get(teleportId || requestedEntryId);
+    if (portal && (!entrance || entrance.FloorID === portal.floor) &&
+        (!requestedFloorId || requestedFloorId === portal.floor)) {
+        entrance = session.config.getEntrance(portal.entry);
+    }
     if (!entrance && requestedFloorId && (!requestedEntryId || requestedEntryId === requestedFloorId)) {
         const scenes = session.config.scenesOnFloor(requestedFloorId, session.scene?.entryId);
         const target = scenes.find((scene) => scene.teleports?.some((anchor) => anchor.teleportId === teleportId)) ?? scenes[0];
@@ -172,7 +200,7 @@ async function onEnterSceneCsReq(req, session) {
     }
     const { ID: entryId, FloorID: floorId, PlaneID: planeId } = entrance;
     const sceneInfo = (0, scene_mgr_1.createScene)(planeId, floorId, entryId, teleportId, avatarIds);
-    (0, map_exploration_1.applySavedPropStates)(sceneInfo, session.data.getDataInGame().propStates);
+    (0, map_exploration_1.applySavedPropStates)(sceneInfo, session.data.getDataInGame().propStates, session.config.portals);
     const spawn = positionOfMotion((0, scene_mgr_1.leaderMotion)(sceneInfo));
     if (!spawn) {
         await session.sendRsp(cmdId_1.CmdID.CmdEnterSceneScRsp, {
@@ -234,6 +262,14 @@ async function onGetSceneMapInfoCsReq(req, session) {
         }
         const teleports = new Set();
         const groups = new Set();
+        for (const p of session.config.portals?.byMap.values() ?? []) {
+            if (p.floor !== floorId)
+                continue;
+            teleports.add(p.mapping);
+            groups.add(p.group);
+        }
+        for (const obj of session.config.portals?.objects.get(floorId) ?? [])
+            groups.add(obj.group);
         const props = new Set();
         for (const sceneConf of scenes) {
             for (const teleConf of sceneConf.teleports ?? []) {
@@ -248,7 +284,7 @@ async function onGetSceneMapInfoCsReq(req, session) {
                 mapInfo.mazePropList.push({
                     groupId: propConf.groupId,
                     configId: propConf.instId,
-                    state: session.data?.getDataInGame().propStates?.[(0, map_exploration_1.propStateKey)(floorId, propConf.groupId, propConf.instId)] ?? (0, map_exploration_1.completedPropState)(propConf.propState),
+                    state: propConf.portal ? propConf.propState : session.data?.getDataInGame().propStates?.[(0, map_exploration_1.propStateKey)(floorId, propConf.groupId, propConf.instId)] ?? (0, map_exploration_1.completedPropState)(propConf.propState),
                 });
                 groups.add(propConf.groupId);
             }
@@ -280,6 +316,11 @@ async function onSceneEntityTeleportCsReq(req, session) {
         });
         return;
     }
+    if ((0, challenge_mgr_1.currentRun)(session)) {
+        return session.sendRsp(cmdId_1.CmdID.CmdSceneEntityTeleportScRsp, {
+            retcode: starrail_1.starrail.Retcode.RET_SCENE_ENTITY_POS_NOT_MATCH,
+        });
+    }
     const anchor = entryId ? session.config.findTeleport(scene.floorId, scene.entryId, entryId) : undefined;
     const motion = entryId
         ? anchor && motionFromVectors(anchor.pos, anchor.rot)
@@ -299,12 +340,12 @@ async function onSceneEntityTeleportCsReq(req, session) {
     await trackPosition(session, position, true);
 }
 async function onGetFirstTalkNpcCsReq(req, session) {
-    const npcIdList = req?.FLJBOHAFLOK ?? [];
+    const npcIdList = req?.npcIdList ?? [];
     await session.sendRsp(cmdId_1.CmdID.CmdGetFirstTalkNpcScRsp, {
         retcode: 0,
         npcMeetStatusList: npcIdList.map((npcId) => ({
-            GCBDPAFMKAN: npcId,
-            OKPLPEELPBC: true,
+            npcId,
+            isMeet: true,
         })),
     });
 }
@@ -314,14 +355,14 @@ async function onGetFirstTalkByPerformanceNpcCsReq(req, session) {
         retcode: 0,
         npcMeetStatusList: performanceIdList.map((performanceId) => ({
             performanceId,
-            OKPLPEELPBC: true,
+            isMeet: true,
         })),
     });
 }
 async function onGetNpcTakenRewardCsReq(req, session) {
     await session.sendRsp(cmdId_1.CmdID.CmdGetNpcTakenRewardScRsp, {
         retcode: 0,
-        npcId: req?.npcId ?? 0,
+        npcId: req?.npcId ?? req?.JCPHIHJEBMI ?? 0,
         talkEventList: [...NPC_TALK_EVENT_LIST],
     });
 }
@@ -341,10 +382,13 @@ async function onChangePropTimelineInfoCsReq(req, session) {
     });
 }
 async function onDeactivateFarmElementCsReq(req, session) {
-    console.log(`DEACTIVATE FARM ELEMENT ENTITY ID: ${req?.entityId ?? 0}`);
-    await session.sendRsp(cmdId_1.CmdID.CmdDeactivateFarmElementScRsp, {
-        retcode: 0,
-        entityId: req?.entityId ?? 0,
+    const id = Number(req?.entityId ?? 0);
+    const current = session.scene?.activeFarm;
+    const ok = !current || id === current.entityId;
+    if (current && ok)
+        delete session.scene.activeFarm;
+    await session.sendRsp(cmdId_1.CmdID.CmdAPIMIMMBOCL, {
+        JKCOAIGJMMM: ok ? 0 : starrail_1.starrail.Retcode.RET_BATTLE_FAIL, OOPKIKDJLOK: id,
     });
 }
 async function onGetEnteredSceneCsReq(_req, session) {
@@ -371,8 +415,13 @@ async function onGetEnteredSceneCsReq(_req, session) {
 async function onInteractPropCsReq(req, session) {
     console.log(`INTERACT ID ${req?.interactId2 ?? 0} on PROP ENTITY ID: ${req?.propEntityId ?? 0}`);
     const props = session.scene?.gameModeType === undefined || session.scene.gameModeType === 1
-        ? session.config.getScene(session.scene?.entryId ?? 0)?.props : undefined;
+        ? (0, gameplay_portals_1.emittedProps)(session.config.getScene(session.scene?.entryId ?? 0)) : undefined;
     const prop = props?.[Number(req?.propEntityId) - 1001];
+    if (prop?.portal) {
+        return session.sendRsp(cmdId_1.CmdID.CmdInteractPropScRsp, {
+            retcode: 0, propEntityId: req.propEntityId, propState: prop.propState,
+        });
+    }
     const interaction = session.config.interactConfig.get(Number(req?.interactId2));
     if (!prop || !interaction) {
         await session.sendRsp(cmdId_1.CmdID.CmdInteractPropScRsp, {
@@ -428,6 +477,8 @@ exports.handlers = [
         action: onGetFirstTalkByPerformanceNpcCsReq,
     },
     { cmdId: cmdId_1.CmdID.CmdGetNpcTakenRewardCsReq, action: onGetNpcTakenRewardCsReq },
+    { cmdId: cmdId_1.CmdID.CmdFinishFirstTalkNpcCsReq, action: (req, s) => s.sendRsp(cmdId_1.CmdID.CmdFinishFirstTalkNpcScRsp, { JKCOAIGJMMM: 0, GCBDPAFMKAN: req.GCBDPAFMKAN }) },
+    { cmdId: cmdId_1.CmdID.CmdFinishFirstTalkByPerformanceNpcCsReq, action: (req, s) => s.sendRsp(cmdId_1.CmdID.CmdFinishFirstTalkByPerformanceNpcScRsp, { retcode: 0, performanceId: req.GMKMJEMFPMM }) },
     { cmdId: cmdId_1.CmdID.CmdUpdateGroupPropertyCsReq, action: onUpdateGroupPropertyCsReq },
     { cmdId: cmdId_1.CmdID.CmdChangePropTimelineInfoCsReq, action: onChangePropTimelineInfoCsReq },
     { cmdId: cmdId_1.CmdID.CmdDeactivateFarmElementCsReq, action: onDeactivateFarmElementCsReq },

@@ -8,6 +8,8 @@ const battle_1 = require("./battle");
 const challenge_1 = require("./challenge");
 const chat_1 = require("./chat");
 const gacha_1 = require("./gacha");
+const grid_fight_1 = require("./grid-fight");
+const guide_1 = require("./guide");
 const inventory_1 = require("./inventory");
 const lineup_1 = require("./lineup");
 const mail_1 = require("./mail");
@@ -23,6 +25,8 @@ exports.moduleHandlers = [
     ...challenge_1.handlers,
     ...chat_1.handlers,
     ...gacha_1.handlers,
+    ...grid_fight_1.handlers,
+    ...guide_1.handlers,
     ...inventory_1.handlers,
     ...lineup_1.handlers,
     ...mail_1.handlers,
@@ -31,4 +35,3 @@ exports.moduleHandlers = [
     ...profile_1.handlers,
     ...scene_1.handlers,
 ];
-//# sourceMappingURL=registry.modules.js.map

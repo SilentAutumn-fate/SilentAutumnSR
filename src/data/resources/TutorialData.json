@@ -19738,6 +19738,1035 @@
         }
       ],
       "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4113,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4113.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GamePlayBagua"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4114,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4114.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "UFOWalkWall"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4115,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4115.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "RaidenPageUnlock"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4116,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4116.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4117,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4117.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4118,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4118.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4119,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4119.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4120,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4120.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4121,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4121.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4122,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4122.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4123,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4123.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4124,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4124.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4125,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4125.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 4126,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_4126.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GravityBall2_TutorialMainline1"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5519,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5519.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "FinalityHeroUnlocked"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5981,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5981.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 58,
+          "TriggerParam": "804820801"
+        },
+        {
+          "TriggerType": 40,
+          "TriggerParam": "DiceyDungeonLevelSelectWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5982,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5982.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 2,
+          "TriggerParam": "5981"
+        },
+        {
+          "TriggerType": 40,
+          "TriggerParam": "DiceyDungeonLevelDetailWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5983,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5983.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 2,
+          "TriggerParam": "5982"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_PrepareEntrance_101_1"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5984,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5984.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_101_2"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5985,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5985.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 2,
+          "TriggerParam": "5984"
+        },
+        {
+          "TriggerType": 40,
+          "TriggerParam": "DiceyDungeonRewardObtainWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5986,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5986.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_SkillRewardObtain_103"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5987,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5987.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 2,
+          "TriggerParam": "5985"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_MiracleRewardObtain"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5988,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5988.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_103_1"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5989,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5989.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_103_2"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5990,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5990.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 2,
+          "TriggerParam": "5989"
+        },
+        {
+          "TriggerType": 60,
+          "TriggerParam": "DiceyDungeonRewardSwitchWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5991,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5991.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_303_1"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5992,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5992.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_203_2"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5993,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5993.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_403_2"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5994,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5994.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 58,
+          "TriggerParam": "804820803"
+        },
+        {
+          "TriggerType": 40,
+          "TriggerParam": "DiceyDungeonLevelSelectWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 5995,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_5995.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "DiceyDungeon_RoundStart_301_1"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 9680,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_9680.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ComicDessertMainPage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 9681,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_9681.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterComicDessertMainPage"
+        },
+        {
+          "TriggerType": 44,
+          "TriggerParam": "6088121"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 46001,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_46001.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Tutorial_46001"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 46002,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_46002.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "PetMarbleMainPage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 46003,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_46003.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "PetMarblePreparationPage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10051,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10051.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterGridFightS2MainPage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10052,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10052.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightNewPlayerEnterDivisionStartDialog"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10053,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10053.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPetpalRevealPage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10054,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10054.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPortalBuffSelectPage"
+        },
+        {
+          "TriggerType": 58,
+          "TriggerParam": "804720601"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10055,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10055.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 60,
+          "TriggerParam": "GridFightPetPalEffectRevealDialog"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10056,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10056.json",
+      "TriggerParams": [],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10057,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10057.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 60,
+          "TriggerParam": "GridFightDraftDialog"
+        },
+        {
+          "TriggerType": 58,
+          "TriggerParam": "804720601"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10058,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10058.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPreparationPage"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightEnterPreparationFinish_2_1_9"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10062,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10062.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPreparationPage"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterGridFightS2MainCharacterSelectDialog"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10063,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10063.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPreparationPage"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightSpotLightSelectPanelShown"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10059,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10059.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightOldPlayerEnterDivisionUpDialog"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10060,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10060.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 60,
+          "TriggerParam": "GridFightBonfireDialog"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10064,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10064.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 60,
+          "TriggerParam": "GridFightBonfireDialog"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightEnterBonfireDialogTakeReward"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10061,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10061.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightPreparationPage"
+        },
+        {
+          "TriggerType": 12,
+          "TriggerParam": "GridFightGotSpotLightReplaceCnt"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10065,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10065.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "GridFightS2EntrancePage"
+        },
+        {
+          "TriggerType": 10,
+          "TriggerParam": "8047206"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11011,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11011_beta.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_100"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11013,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11013_beta.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "BangbooMainPageWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11014,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11014.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_101"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11015,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11015.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_102"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11016,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11016.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_201"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11017,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11017.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_202"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11018,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11018.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_301"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11019,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11019.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_302"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11020,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11020.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterBangbooMainPage"
+        },
+        {
+          "TriggerType": 58,
+          "TriggerParam": "1804811744"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11022,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11022.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterBangbooMainPage"
+        },
+        {
+          "TriggerType": 2,
+          "TriggerParam": "11013"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 11023,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_11023.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "BangBoo_EnterBattlePrepare_304"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 9530,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_9530.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "RealityShowChallengePage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10100,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10100.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "EnterChallengeHorizMainEntrancePage"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10101,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10101.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ChallengeHorizLevelModeWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10102,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10102.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ChallengeHorizRunRosterSetupWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10103,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10103.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Tutorial_10103"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10104,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10104.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Tutorial_10104"
+        },
+        {
+          "TriggerType": 2,
+          "TriggerParam": "10103"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10105,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10105.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ChallengeHorizRecoverWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10106,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10106.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Tutorial_10106"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10107,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10107.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ChallengeHorizMonsterHandbookWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10108,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10108.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 40,
+          "TriggerParam": "ChallengeHorizRosterAdjustWindow"
+        }
+      ],
+      "FinishTriggerParams": []
+    },
+    {
+      "TutorialID": 10109,
+      "Priority": 10,
+      "RestoreType": 2,
+      "CanInterrupt": true,
+      "TutorialJsonPath": "Config/Level/Tutorial/Tutorial_10109.json",
+      "TriggerParams": [
+        {
+          "TriggerType": 12,
+          "TriggerParam": "Tutorial_10109"
+        }
+      ],
+      "FinishTriggerParams": []
     }
   ]
 }

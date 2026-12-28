@@ -44,6 +44,7 @@ const constants_1 = require("../common/constants");
 let DataService = DataService_1 = class DataService {
     constructor(config) {
         this.config = config;
+        this.challengeSaveDir = (0, loadFreeData_1.resolveDataPath)('progress');
         this.logger = new common_1.Logger(DataService_1.name);
         this.dataVersion = {};
         this.dataJson = new loadFreeData_1.JsonData();

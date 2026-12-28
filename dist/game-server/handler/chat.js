@@ -8,6 +8,7 @@ exports.onGetChatEmojiListCsReq = onGetChatEmojiListCsReq;
 exports.onGetPrivateChatHistoryCsReq = onGetPrivateChatHistoryCsReq;
 exports.onSendMsgCsReq = onSendMsgCsReq;
 exports.onTriggerAiPamSpeakCsReq = onTriggerAiPamSpeakCsReq;
+exports.onSearchPlayerCsReq = onSearchPlayerCsReq;
 const cmdId_1 = require("../../proto/cmdId");
 const commands_1 = require("../scene/commands");
 const constants_1 = require("../../common/constants");
@@ -17,12 +18,12 @@ const HCMEILLLKBD_JDOAIPKBIPE = 1;
 const PLAYING_CHALLENGE_PEAK = 9;
 const SERVER_CHAT_UID = 2000;
 const PRIVATE_CHAT_HISTORY = [
-    'supports freesr-data.json to setup config',
-    '/help for command list',
-    "to use command, use '/' first",
+    '角色使用 freesr-data.json；战斗在游戏内选队、选关卡和增益。',
+    '/season 查看赛季，/node 1 只打上半，/node 2 只打下半，/node 0 恢复双半。',
+    '/help 查看指令，/season reset 恢复默认赛季。',
 ];
 const GET_CHAT_FRIEND_HISTORY_CS_REQ = cmdId_1.CmdID.CmdGetChatFriendHistoryCsReq;
-const PRIVATE_CHAT_WELCOME = 'friend chat ready - send /help for the command list';
+const PRIVATE_CHAT_WELCOME = '输入 /season 查看赛季，/help 查看指令。';
 function nowSeconds() {
     return Math.floor(Date.now() / 1000);
 }
@@ -144,9 +145,19 @@ async function onTriggerAiPamSpeakCsReq(req, session) {
         BDPIMPJOJBK: req?.BDPIMPJOJBK ?? 0,
     });
 }
+async function onSearchPlayerCsReq(req, session) {
+    const requested = (req?.uidList ?? []).map(Number);
+    const matched = requested.includes(SERVER_CHAT_UID);
+    await session.sendRsp(cmdId_1.CmdID.CmdSearchPlayerScRsp, {
+        retcode: 0,
+        resultUidList: matched ? [SERVER_CHAT_UID] : [],
+        simpleInfoList: matched ? [friendEntry().playerInfo] : [],
+    });
+}
 exports.handlers = [
     { cmdId: cmdId_1.CmdID.CmdGetFriendListInfoCsReq, action: onGetFriendListInfoCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetFriendLoginInfoCsReq, action: onGetFriendLoginInfoCsReq },
+    { cmdId: cmdId_1.CmdID.CmdSearchPlayerCsReq, action: onSearchPlayerCsReq },
     { cmdId: GET_CHAT_FRIEND_HISTORY_CS_REQ, action: onGetChatFriendHistoryCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetPrivateChatHistoryCsReq, action: onGetPrivateChatHistoryCsReq },
     { cmdId: cmdId_1.CmdID.CmdGetChatEmojiListCsReq, action: onGetChatEmojiListCsReq },

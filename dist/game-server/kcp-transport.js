@@ -28,7 +28,7 @@ const child_process_1 = require("child_process");
 const path = __importStar(require("path"));
 function startKcpTransport(host, port) {
     const target = host === '0.0.0.0' ? '127.0.0.1' : host === '::' ? '::1' : host;
-    const child = (0, child_process_1.spawn)(process.env.SASR_PYTHON || (require('node:fs').existsSync(path.resolve('runtime/python/python.exe')) ? path.resolve('runtime/python/python.exe') : 'python'), [
+    const child = (0, child_process_1.spawn)(process.env.SASR_PYTHON || 'python', [
         path.resolve('runtime/kcp/bridge.py'), '--host', host, '--port', String(port),
         '--target', target, '--parent-pipe',
     ], { cwd: process.cwd(), stdio: ['pipe', 'inherit', 'inherit'], windowsHide: true });

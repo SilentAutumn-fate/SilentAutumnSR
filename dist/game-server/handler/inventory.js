@@ -3,8 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.handlers = exports.PLAYER_OUTFIT_LIST = void 0;
 exports.onGetBagCsReq = onGetBagCsReq;
 exports.onUseItemCsReq = onUseItemCsReq;
+const challenge_mgr_1 = require("../manager/challenge_mgr");
 const cmdId_1 = require("../../proto/cmdId");
 const constants_1 = require("../../common/constants");
+const starrail_1 = require("../../proto/starrail");
 const material_catalog_1 = require("../../data/material-catalog");
 const ITEM_LIST = [251001, 251002, 251003, 251004, 101, 238, 239];
 exports.PLAYER_OUTFIT_LIST = [
@@ -69,6 +71,10 @@ async function onGetBagCsReq(_req, session) {
     });
 }
 async function onUseItemCsReq(req, session) {
+    if (session.battle || (0, challenge_mgr_1.currentRun)(session))
+        return session.sendRsp(cmdId_1.CmdID.CmdUseItemScRsp, {
+            retcode: starrail_1.starrail.Retcode.RET_ITEM_INVALID_USE, useItemId: req?.useItemId ?? 0, useItemCount: req?.useItemCount ?? 0,
+        });
     await session.sendMessage(cmdId_1.CmdID.CmdSyncLineupNotify, {
         lineup: currentLineup(session),
     });

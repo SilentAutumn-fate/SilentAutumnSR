@@ -204,6 +204,18 @@ if ($Proxy) {
         Warn "proxy not found at FireFly.Proxy.v2\FireflySR.Tool.Proxy.exe - start your own proxy"
     } else {
         $proxyDir = Split-Path -Parent $ProxyExe
+        $routerScript = Join-Path $Root 'tools\proxy-router.js'
+        $routerPort = if ($env:SASR_PROXY_ROUTER_PORT) { [int]$env:SASR_PROXY_ROUTER_PORT } else { 21080 }
+        $inetKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+        $preProxy = Get-ItemProperty -Path $inetKey -ErrorAction SilentlyContinue
+        $preUpstream = ''
+        if ($preProxy -and $preProxy.ProxyEnable -ne 0 -and $preProxy.ProxyServer) {
+            $rawSrv = [string]$preProxy.ProxyServer
+            if ($rawSrv -notmatch ":$routerPort(\b|$)") {
+                $preUpstream = $rawSrv
+            }
+        }
+
         $already = Get-Process -Name 'FireflySR.Tool.Proxy' -ErrorAction SilentlyContinue
         if ($already) {
             Ok "traffic proxy is already running (pid $($already[0].Id)) - leaving it alone"
@@ -223,11 +235,59 @@ if ($Proxy) {
                 }
                 Ok 'traffic proxy started'
                 Warn 'accept the certificate prompt if Windows shows one'
-                Warn 'IMPORTANT: close this proxy only via the proxy''s own exit, or https on this machine breaks'
             } catch {
                 if ($NoGame) { Die "could not start the proxy: $($_.Exception.Message)" }
                 Warn "could not start the proxy: $($_.Exception.Message)"
             }
+        }
+
+        # Wait for FireFly to bind its local MITM port, then launch the chaining
+        # proxy router so game domains go to FireFly while other traffic keeps
+        # using any pre-existing system proxy (e.g. SakuraCat / Clash).
+        $ffPort = 0
+        foreach ($wait in 1..20) {
+            $ffProcs = Get-Process -Name 'FireflySR.Tool.Proxy' -ErrorAction SilentlyContinue
+            if ($ffProcs) {
+                $ffPids = $ffProcs | ForEach-Object { $_.Id }
+                $conn = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+                    Where-Object { $ffPids -contains $_.OwningProcess } |
+                    Sort-Object LocalPort | Select-Object -First 1
+                if ($conn) {
+                    $ffPort = [int]$conn.LocalPort
+                    break
+                }
+            }
+            Start-Sleep -Milliseconds 300
+        }
+
+        if ($ffPort -gt 0 -and (Test-Path $routerScript)) {
+            $routerLog = Join-Path $Cfg.logsDir 'proxy-router.log'
+            $routerErr = Join-Path $Cfg.logsDir 'proxy-router-err.log'
+            $routerArgs = @($routerScript, '--port', "$routerPort", '--firefly-port', "$ffPort")
+            if ($preUpstream) {
+                $routerArgs += @('--upstream', $preUpstream)
+            }
+            Start-Process -FilePath $node `
+                -ArgumentList $routerArgs `
+                -WorkingDirectory $Root `
+                -WindowStyle Hidden `
+                -RedirectStandardOutput $routerLog `
+                -RedirectStandardError $routerErr | Out-Null
+
+            $routerReady = $false
+            foreach ($wait in 1..15) {
+                Start-Sleep -Milliseconds 200
+                $rc = Get-NetTCPConnection -LocalPort $routerPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($rc) { $routerReady = $true; break }
+            }
+            if ($routerReady) {
+                $upText = if ($preUpstream) { $preUpstream } else { 'direct' }
+                Ok "proxy router ready on 127.0.0.1:$routerPort (game -> 127.0.0.1:$ffPort, other -> $upText)"
+            } else {
+                Warn "proxy router did not bind 127.0.0.1:$routerPort; see $routerErr"
+            }
+        } elseif ($ffPort -eq 0) {
+            Warn 'FireFly proxy did not open a listening port within 6 seconds'
         }
     }
 } elseif ($NoGame) {

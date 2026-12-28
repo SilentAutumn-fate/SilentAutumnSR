@@ -54,6 +54,11 @@ for (const [key, value] of Object.entries(cmdId_1.CmdID)) {
     }
 }
 const handlers = new Map(registry_1.handlerList.map(entry => [entry.cmdId, entry]));
+const requestLabels = new Map();
+for (const [key, id] of Object.entries(cmdId_1.CmdID)) {
+    if (handlers.has(id) && key.endsWith('CsReq') && id > 0)
+        requestLabels.set(id, key.slice(3));
+}
 const dummies = new Map(registry_1.dummyList.map(entry => [entry.req, entry.rsp]));
 class NetSession {
     constructor(socket, data, config) {
@@ -76,6 +81,7 @@ class NetSession {
             .map((value) => Number(value.trim()))
             .filter((value) => Number.isFinite(value) && value > 0));
         this.packetHexFile = process.env.SASR_PKT_HEX_FILE || '';
+        this.replyHead = Buffer.alloc(0);
         this.socket = socket;
         this.state.applySave(data.getDataInGame().player);
         data.registerPlayerSaveProvider(() => this.state.toSave());
@@ -121,6 +127,16 @@ class NetSession {
         this.socket.destroy();
     }
     async dispatch(packet) {
+        const previous = this.replyHead;
+        this.replyHead = packet.head?.length ? packet.head : Buffer.alloc(0);
+        try {
+            await this.dispatchBody(packet);
+        }
+        finally {
+            this.replyHead = previous;
+        }
+    }
+    async dispatchBody(packet) {
         const name = nameByCmdId.get(packet.cmdId);
         if (this.packetLog) {
             console.log(`[pkt] <- ${this.cmdName(packet.cmdId)} (${packet.cmdId}, ${packet.body.length}B)`);
@@ -135,8 +151,9 @@ class NetSession {
                     .catch(() => undefined);
             }
         }
-        if (this.requestLog && !this.requestLog.writableNeedDrain && name?.endsWith('CsReq')) {
-            this.requestLog.write(`${new Date().toISOString()} ${name} (${packet.cmdId}, ${packet.body.length}B)\n`);
+        const label = requestLabels.get(packet.cmdId) ?? name;
+        if (this.requestLog && !this.requestLog.writableNeedDrain && (label?.endsWith('CsReq') || handlers.has(packet.cmdId) || dummies.has(packet.cmdId))) {
+            this.requestLog.write(`${new Date().toISOString()} ${label} (${packet.cmdId}, ${packet.body.length}B)\n`);
         }
         const handler = handlers.get(packet.cmdId);
         if (handler) {
@@ -182,26 +199,26 @@ class NetSession {
             return {};
         }
     }
-    send(cmdId, body) {
-        const frame = NetPacket_1.NetPacket.encodeFrame(cmdId, body);
+    send(cmdId, body, head) {
+        const frame = NetPacket_1.NetPacket.encodeFrame(cmdId, body, head);
         return this.write(frame);
     }
-    sendEmpty(cmdId) {
+    sendEmpty(cmdId, head = this.replyHead) {
         if (cmdId < 0)
             return Promise.resolve();
-        return this.send(cmdId, new Uint8Array(0));
+        return this.send(cmdId, new Uint8Array(0), head);
     }
     sendRsp(cmdId, fields = {}) {
-        return this.sendMessage(cmdId, fields);
+        return this.sendMessage(cmdId, fields, this.replyHead);
     }
-    sendMessage(cmdId, fields = {}) {
+    sendMessage(cmdId, fields = {}, head) {
         if (cmdId < 0)
             return Promise.resolve();
         const name = nameByCmdId.get(cmdId);
         const type = name ? starrail_1.starrail[name] : undefined;
         if (!type) {
             console.warn(`[session] no protobuf type for cmdId ${cmdId}; sending empty`);
-            return this.sendEmpty(cmdId);
+            return this.sendEmpty(cmdId, head ?? Buffer.alloc(0));
         }
         let body;
         try {
@@ -214,7 +231,7 @@ class NetSession {
                 `          fields: ${JSON.stringify(fields)?.slice(0, 500)}`);
             return Promise.resolve();
         }
-        return this.send(cmdId, body);
+        return this.send(cmdId, body, head);
     }
     write(frame) {
         if (this.closed || this.socket.destroyed)

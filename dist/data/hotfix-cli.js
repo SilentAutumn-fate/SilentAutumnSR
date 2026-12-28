@@ -206,4 +206,3 @@ main()
     console.error(`hotfix-cli failed: ${err?.message ?? err}`);
     process.exit(1);
 });
-//# sourceMappingURL=hotfix-cli.js.map

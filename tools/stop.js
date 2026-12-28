@@ -7,12 +7,14 @@
  *
  * Usage: node tools/stop.js
  */
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
+const path = require('path');
 const { settings } = require('./server-config');
 
 // Ports come from the same settings the server uses (server.config.json /
 // SASR_* environment variables), so a non-default port still gets stopped.
-const PORTS = [...new Set([settings.game.port, settings.http.port])];
+const ROUTER_PORT = Number(process.env.SASR_PROXY_ROUTER_PORT || 21080);
+const PORTS = [...new Set([settings.game.port, settings.http.port, ROUTER_PORT])];
 
 function listeningPids() {
     let out = '';
@@ -36,28 +38,56 @@ function listeningPids() {
     return found;
 }
 
+function stopFireflyAndRestoreProxy() {
+    try {
+        execFileSync(
+            'powershell.exe',
+            [
+                '-NoProfile',
+                '-ExecutionPolicy',
+                'Bypass',
+                '-Command',
+                "foreach ($n in 'FireflySR.Tool.Proxy.Guardian','FireflySR.Tool.Proxy') { Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Kill() } catch {} } }",
+            ],
+            { stdio: 'ignore', windowsHide: true, timeout: 5000 },
+        );
+    } catch { }
+    try {
+        execFileSync(process.execPath, [path.join(__dirname, 'proxy-router.js'), '--restore'], {
+            stdio: 'inherit',
+            windowsHide: true,
+            timeout: 8000,
+        });
+    } catch (err) {
+        console.warn(`[stop] could not restore system proxy: ${err.message}`);
+    }
+}
+
 function main() {
     const pids = listeningPids();
     if (pids.size === 0) {
         console.log('[stop] nothing is listening on ' + PORTS.join(' / '));
-        return;
-    }
-    for (const [pid, port] of pids) {
-        console.log(`[stop] killing pid ${pid} (listening on ${port})`);
-        try {
-            process.kill(pid);
-        } catch (err) {
-            console.warn(`[stop] could not kill pid ${pid}: ${err.message}`);
+    } else {
+        for (const [pid, port] of pids) {
+            console.log(`[stop] killing pid ${pid} (listening on ${port})`);
+            try {
+                process.kill(pid);
+            } catch (err) {
+                console.warn(`[stop] could not kill pid ${pid}: ${err.message}`);
+            }
         }
     }
-    setTimeout(() => {
-        const left = listeningPids();
-        if (left.size) {
-            console.warn('[stop] still listening: ' + [...left.entries()].map(([p, o]) => `${p}@${o}`).join(', '));
-        } else {
-            console.log('[stop] ports are free');
-        }
-    }, 500);
+    stopFireflyAndRestoreProxy();
+    if (pids.size > 0) {
+        setTimeout(() => {
+            const left = listeningPids();
+            if (left.size) {
+                console.warn('[stop] still listening: ' + [...left.entries()].map(([p, o]) => `${p}@${o}`).join(', '));
+            } else {
+                console.log('[stop] ports are free');
+            }
+        }, 500);
+    }
 }
 
 main();

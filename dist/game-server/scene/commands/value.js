@@ -1,27 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_RATE_UP_FOUR_STARS = exports.DEFAULT_RATE_UP = exports.DEFAULT_STANDARD_BANNER = exports.ReplyBuilder = void 0;
 exports.parseU32 = parseU32;
@@ -29,12 +6,6 @@ exports.parseU8 = parseU8;
 exports.parseIndex = parseIndex;
 exports.parseI64 = parseI64;
 exports.commandState = commandState;
-exports.isCustomMode = isCustomMode;
-exports.isFirstChallengeNode = isFirstChallengeNode;
-exports.getChallengeNode = getChallengeNode;
-exports.getCustomChallengeId = getCustomChallengeId;
-exports.getCustomBuffId = getCustomBuffId;
-exports.setCustomMode = setCustomMode;
 exports.isFunMode = isFunMode;
 exports.getFunModeHp = getFunModeHp;
 exports.getFunModeAvatarIds = getFunModeAvatarIds;
@@ -42,22 +13,14 @@ exports.getStandardBanner = getStandardBanner;
 exports.getRateUp = getRateUp;
 exports.getRateUpFourStars = getRateUpFourStars;
 exports.testCommand = testCommand;
-exports.challengeNodeCommand = challengeNodeCommand;
 exports.setGachaCommand = setGachaCommand;
-exports.buffIdCommand = buffIdCommand;
 exports.funModeCommand = funModeCommand;
-const fs = __importStar(require("fs"));
-const path = __importStar(require("path"));
 const avatar_mgr_1 = require("../../manager/avatar_mgr");
-const config_mgr_1 = require("../../manager/config_mgr");
 function splitFields(input) {
     return input.split(' ');
 }
 function tokenizeSpaces(input) {
     return input.split(' ').filter((token) => token.length > 0);
-}
-function trimSpaces(input) {
-    return input.replace(/^ +/, '').replace(/ +$/, '');
 }
 function fieldCursor(fields) {
     let index = 0;
@@ -131,10 +94,6 @@ function commandState(session) {
     let state = scratchBySession.get(session);
     if (!state) {
         state = {
-            challengeNode: 0,
-            customMode: false,
-            customChallengeId: 0,
-            customBuffId: 0,
             funMode: false,
             funModeHp: 0,
             funModeAvatarIds: [],
@@ -142,24 +101,6 @@ function commandState(session) {
         scratchBySession.set(session, state);
     }
     return state;
-}
-function isCustomMode(session) {
-    return commandState(session).customMode;
-}
-function isFirstChallengeNode(session) {
-    return commandState(session).challengeNode === 0;
-}
-function getChallengeNode(session) {
-    return commandState(session).challengeNode;
-}
-function getCustomChallengeId(session) {
-    return commandState(session).customChallengeId;
-}
-function getCustomBuffId(session) {
-    return commandState(session).customBuffId;
-}
-function setCustomMode(session, on) {
-    commandState(session).customMode = on;
 }
 function isFunMode(session) {
     return commandState(session).funMode;
@@ -187,15 +128,6 @@ function getRateUpFourStars() {
 }
 function testCommand() {
     return 'Test Command for Chat\n';
-}
-function challengeNodeCommand(session) {
-    const state = commandState(session);
-    if (state.challengeNode === 0) {
-        state.challengeNode = 1;
-        return 'Change Challenge Node 2\n';
-    }
-    state.challengeNode = 0;
-    return 'Change Challenge Node 1\n';
 }
 function isValidAvatarId(id) {
     return id >= 1000 && id <= 9999;
@@ -270,176 +202,6 @@ function setRateUpFourStarCommand(cursor) {
     rateUpFourStarPool = [...ids];
     return `Set 4 star rate-up ID to: ${ids.join(', ')}`;
 }
-function challengeModeName(groupId) {
-    switch (Math.trunc(groupId / 1000)) {
-        case 1:
-            return 'MoC';
-        case 2:
-            return 'PF';
-        case 3:
-            return 'AS';
-        default:
-            return 'Unknown';
-    }
-}
-function challengeRows(session) {
-    return [...session.config.challengeConfig.values()];
-}
-function findChallenge(session, groupId, floor) {
-    return challengeRows(session).find((row) => row.GroupID === groupId && row.Floor === floor);
-}
-function buffIdCommand(session, input) {
-    if (trimSpaces(input).toLowerCase() === 'info')
-        return buffInfoCommand(session);
-    const tokens = tokenizeSpaces(input);
-    if (tokens.length === 0)
-        return 'Error: Missing command arguments.';
-    const state = commandState(session);
-    if (tokens[0].toLowerCase() === 'off') {
-        state.customMode = false;
-        return 'Custom mode OFF.';
-    }
-    if (tokens.length < 6)
-        return 'Error: Usage: /id <group_id> floor <n> node <1|2>';
-    const groupId = parseU32(tokens[0]);
-    if (groupId === undefined)
-        return 'Error: Invalid group ID.';
-    if (tokens[1].toLowerCase() !== 'floor')
-        return "Error: Expected 'floor' keyword.";
-    const floor = parseU32(tokens[2]);
-    if (floor === undefined)
-        return 'Error: Invalid floor number.';
-    if (tokens[3].toLowerCase() !== 'node')
-        return "Error: Expected 'node' keyword.";
-    const node = parseU8(tokens[4]);
-    if (node === undefined)
-        return 'Error: Invalid node number.';
-    if (node !== 1 && node !== 2)
-        return 'Error: Node must be 1 or 2.';
-    state.challengeNode = node - 1;
-    const reply = new ReplyBuilder().add(`Challenge mode: ${challengeModeName(groupId)}`);
-    const challenge = findChallenge(session, groupId, floor);
-    if (!challenge)
-        return reply.add('Error: Could not find matching challenge ID.').text();
-    if (tokens.length > 5) {
-        const keyword = tokens[5].toLowerCase();
-        if (keyword === 'buff') {
-            if (tokens.length < 7) {
-                return reply.add('Error: Missing buff sub-command (info/set <index>).').text();
-            }
-            const sub = tokens[6].toLowerCase();
-            if (sub === 'info')
-                return reply.addAll(buffInfoLines(groupId, node)).text();
-            if (sub === 'set')
-                return reply.add("Error: Missing buff index for 'set' command.").text();
-            const buffIndex = parseIndex(tokens[6]);
-            if (buffIndex === undefined)
-                return reply.add('Error: Invalid buff index.').text();
-            if (tokens.length < 8 || tokens[7].toLowerCase() !== 'set') {
-                return reply.add("Error: Expected 'set' after buff index.").text();
-            }
-            return reply.add(selectBuff(session, groupId, node, buffIndex, challenge.ID)).text();
-        }
-        if (keyword === 'set') {
-            if (Math.trunc(groupId / 1000) !== 1) {
-                return reply
-                    .add("Error: Unexpected 'set' command. Did you mean 'buff <index> set' ?")
-                    .text();
-            }
-            return reply.add(selectMoCChallenge(session, challenge.ID)).text();
-        }
-    }
-    const nodeList = node === 1 ? challenge.EventIDList1 : challenge.EventIDList2;
-    const eventId = nodeList && nodeList.length > 0 ? nodeList[0] : null;
-    if (eventId === null)
-        return reply.add('Error: Could not find matching EventID.').text();
-    if (Math.trunc(groupId / 1000) === 1) {
-        return reply.add(selectMoCChallenge(session, challenge.ID)).text();
-    }
-    const stage = session.config.getStage(eventId);
-    if (!stage)
-        return reply.add('Error: Stage not found for given EventID.').text();
-    return reply.addAll(stageInfoLines(groupId, floor, node, stage)).text();
-}
-function selectMoCChallenge(session, challengeId) {
-    const state = commandState(session);
-    state.customChallengeId = challengeId;
-    state.customBuffId = 0;
-    state.customMode = true;
-    return `Selected MoC Challenge ID: ${challengeId}`;
-}
-function selectBuff(session, groupId, node, buffIndex, challengeId) {
-    const list = buffsForNode(groupId, node);
-    if (list === undefined)
-        return 'Error: Buff group ID not found.';
-    if (buffIndex === 0 || buffIndex > list.length)
-        return 'Error: Buff index out of range.';
-    const buff = list[buffIndex - 1];
-    const state = commandState(session);
-    state.customChallengeId = challengeId;
-    state.customBuffId = buff.id;
-    state.customMode = true;
-    return `Selected Challenge ID: ${challengeId}, Buff ID: ${buff.id} - ${buff.name}`;
-}
-function buffInfoLines(groupId, node) {
-    const list = buffsForNode(groupId, node);
-    if (list === undefined)
-        return ['Error: Buff group ID not found.'];
-    return list.map((buff) => `id: ${buff.id} - ${buff.name}`);
-}
-function buffsForNode(groupId, node) {
-    const row = buffInfoRows().find((entry) => entry.GroupID === groupId);
-    if (row)
-        return (node === 1 ? row.BuffList1 : row.BuffList2) ?? [];
-}
-function buffInfoCommand(session) {
-    let maxMoc = 0;
-    let maxPf = 0;
-    let maxAs = 0;
-    for (const row of challengeRows(session)) {
-        const id = row.GroupID;
-        if (id >= 1000 && id < 2000) {
-            if (id > maxMoc)
-                maxMoc = id;
-        }
-        else if (id >= 2000 && id < 3000) {
-            if (id > maxPf)
-                maxPf = id;
-        }
-        else if (id >= 3000 && id < 4000) {
-            if (id > maxAs)
-                maxAs = id;
-        }
-    }
-    return `Current Challenge IDs: MoC: ${maxMoc}, PF: ${maxPf}, AS: ${maxAs}`;
-}
-function stageInfoLines(groupId, floor, node, stage) {
-    const lines = [`GroupID: ${groupId}, Floor: ${floor}, Node: ${node}, StageID: ${stage.StageID}`];
-    const waves = (stage.MonsterList ?? []);
-    waves.forEach((wave, index) => {
-        let line = `wave ${index + 1}:`;
-        for (const monsterId of wave)
-            line += ` ${monsterId},`;
-        lines.push(line);
-    });
-    return lines;
-}
-let buffInfoCache = null;
-function buffInfoRows() {
-    if (buffInfoCache)
-        return buffInfoCache;
-    buffInfoCache = [];
-    try {
-        const file = path.join((0, config_mgr_1.resourcesDir)(), 'BuffInfoConfig.json');
-        const json = JSON.parse(fs.readFileSync(file, 'utf-8'));
-        if (Array.isArray(json?.text_map_config))
-            buffInfoCache = json.text_map_config;
-    }
-    catch (err) {
-        console.warn(`[command] could not read BuffInfoConfig.json: ${err?.message ?? err}`);
-    }
-    return buffInfoCache;
-}
 function funModeAvatarIds(session) {
     const ids = [];
     let pickedMc = false;
@@ -502,4 +264,3 @@ function funModeCommand(session, input) {
     state.funModeHp = parsed;
     return new ReplyBuilder().add(`Set HP = ${parsed}\n`).add(FUN_MODE_HP_HINT).text();
 }
-//# sourceMappingURL=value.js.map
