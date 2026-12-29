@@ -142,7 +142,7 @@ async function onSceneCastSkillCsReq(req, session) {
     const skillIndex = Number(req?.skillIndex ?? 0);
     const isChallenge = (0, challenge_mgr_1.isChallengeMode)(session);
     if (skillIndex === 1 && (!isChallenge || (0, challenge_mgr_1.phaseLineup)((0, challenge_mgr_1.currentRun)(session)).mp > 0))
-        (0, battle_mgr_1.markTechnique)(session, Number(req?.castEntityId || attackerId));
+        (0, battle_mgr_1.markTechnique)(session, attackerId);
     let battleInfo = null;
     const monsterBattleInfo = [];
     const targetIds = new Set([
@@ -205,7 +205,7 @@ async function onPVEBattleResultCsReq(req, session) {
 }
 async function onSceneCastSkillCostMpCsReq(req, session) {
     const run = (0, challenge_mgr_1.currentRun)(session);
-    const entity = Number(req?.castEntityId || req?.attackedByEntityId || 0);
+    const entity = Number(req?.attackedByEntityId || req?.castEntityId || 0);
     let retcode = 0;
     if (run) {
         const phase = run.phases[run.index];
